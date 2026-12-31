@@ -73,7 +73,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .side{margin-top:14px}
 .summary,.history{border-radius:14px;padding:18px;margin-bottom:14px}
 .summary{background:#144e45;color:white}
-.summary p,.summary .row span,.summary small{color:#edf9f6}
+.summary p,.summary .row span,.pending{font-weight:600;margin-top:10px}
+.summary small{color:#edf9f6}
 .summary .row,.history>div{border-top:1px solid #bcd1c9;padding-top:10px;margin-top:10px}
 .summary small{display:block;margin-top:12px;font-size:.87rem}
 .history{background:#e7efe9}
@@ -127,7 +128,9 @@ body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!im
 .services{margin:2mm 0}
 .services>div{padding:1.2mm 0;break-inside:avoid}
 .bill{padding:3mm 5mm;margin:0 0 4mm;break-inside:avoid}
-.bill .row{margin:.4mm 0}
+.bill .row{margin:0;line-height:1.35}
+.bill p{margin-top:1mm;font-size:10pt}
+.bill{margin-bottom:2mm;padding:2mm 4mm}
 .notice{margin-top:2mm;padding-top:2mm;break-inside:avoid}
 }
 
@@ -164,7 +167,7 @@ body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!im
 </style>
 </head>
 <body>
-<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">展示版 v0.5.1</span></div></header>
+<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">展示版 v0.5.2</span></div></header>
 <main class="wrap" id="home">
 <div class="hero">
 <div><div class="eyebrow">社區照顧　／　互動展示版</div>
@@ -227,5 +230,5 @@ body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!im
 <label>調整理由（必選）<select autofocus><option value="">請選擇理由</option></select></label>
 <div class="actions"><button id="cancel">取消</button><button id="apply" disabled>確認</button></div>
 </dialog>
-<footer class="wrap"><div class="about"><h2>關於本專案</h2><p>這是只使用虛構資料的靜態互動展示版。選擇與試算都在瀏覽器內完成，重新整理後即清除。</p><p>完整系統支援多角色權限、資料庫、個資加密、稽核與轉介。由於尚未完成獨立資安審查，完整系統維持私有，未在此公開。</p></div><span>v0.5.1　更新於 <time datetime="2027-01-01">2027/01/01</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
+<footer class="wrap"><div class="about"><h2>關於本專案</h2><p>這是只使用虛構資料的靜態互動展示版。選擇與試算都在瀏覽器內完成，重新整理後即清除。</p><p>完整系統支援多角色權限、資料庫、個資加密、稽核與轉介。由於尚未完成獨立資安審查，完整系統維持私有，未在此公開。</p></div><span>v0.5.2　更新於 <time datetime="2027-01-01">2027/01/01</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
 </body></html>

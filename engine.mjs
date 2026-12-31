@@ -64,6 +64,16 @@ export function comparison(profile,data,officeId) {
   return ''
 }
 
+export function officeDescription(office,needs){
+  return office.note+Object.entries(office.details)
+    .filter(([need])=>needs.includes(need)).map(([,text])=>text).join('')
+}
+
+export const billingLabels=['一次性','每日','每月','每次','每次到府']
+export function billingLabel(unit,provider){
+  return unit==='每次' && provider?.visit ? '每次到府' : unit
+}
+
 export function cost(unit,range) {
   if(!unit) return '給付內服務示意'
   return range ? '自費約 NT$ '+range.join('–')+'／'+unit : '自費待確認／'+unit
@@ -99,19 +109,22 @@ export function totals({items}) {
   const sums=new Map(), pending=[]
   for(const item of items){
     if(item.removed || !item.unit) continue
-    const [name,range]=item.options[item.selected]
-    if(!range){ pending.push(name+"（"+item.unit+"）"); continue }
-    const [min,max]=sums.get(item.unit)??[0,0]
-    sums.set(item.unit,[min+range[0],max+range[1]])
+    const [name,range,provider]=item.options[item.selected]
+    const label=billingLabel(item.unit,provider)
+    if(!range || provider?.partnership==='尚未建立合作'){
+      pending.push(name+'（'+label+'）')
+      continue
+    }
+    const [min,max]=sums.get(label)??[0,0]
+    sums.set(label,[min+range[0],max+range[1]])
   }
-  const order=['一次性','每次','每日','每月']
-  return {sums:new Map(order.filter(unit=>sums.has(unit)).map(unit=>[unit,sums.get(unit)])),pending}
+  return {sums:new Map(billingLabels.filter(unit=>sums.has(unit)).map(unit=>[unit,sums.get(unit)])),pending}
 }
 
 export function familyPlan(state) {
   const services=state.items.filter(item=>!item.removed).map(item=>{
     const [name,range,provider]=item.options[item.selected]
-    return {unconfirmed:provider?.partnership==='尚未建立合作',need:item.need,name,price:cost(item.unit,range),covered:!item.unit}
+    return {unconfirmed:provider?.partnership==='尚未建立合作',need:item.need,name,price:cost(billingLabel(item.unit,provider),range),covered:!item.unit}
   })
   const {sums,pending}=totals(state)
   const alternatives=[]
