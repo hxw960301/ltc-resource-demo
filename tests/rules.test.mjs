@@ -87,14 +87,15 @@ test('八種描述性理由可用，拒絕數字編號',()=>{
 })
 
 import {familyPlan} from '../engine.mjs'
-test('家屬頁僅列採用中服務，排除備選、移除與內部紀錄',()=>{
+test('家屬頁主清單只列採用服務，備選獨立，排除移除項目與內部紀錄',()=>{
   const s=sample()
   change(s,0,'swap','預算限制')
   change(s,1,'remove','家屬偏好')
   const data=familyPlan(s)
   assert.deepEqual(data.services.map(x=>x.name),['止滑墊購置'])
   assert.deepEqual([...data.sums],[['一次性',[300,600]]])
-  assert.doesNotMatch(JSON.stringify(data),/家屬偏好|浴室扶手|移位輔具|預算限制|history/)
+  assert.match(data.alternatives[0].name,/浴室扶手/)
+  assert.doesNotMatch(JSON.stringify(data),/家屬偏好|移位輔具|預算限制|history/)
   change(s,0,'remove','已自行安排')
   assert.equal(familyPlan(s).services.length,0)
 })
@@ -199,4 +200,22 @@ test('未合作資源名額一律待確認，不得計入可接案或其他已�
     assert.deepEqual(filterNetwork(data.resources,{capacity}),expected)
   }
   assert.equal(filterNetwork(data.resources,{capacity:'可接案'}).length,15)
+})
+
+test('三位示範個案均有獨立代碼',()=>{
+  assert.deepEqual(cases.map(p=>p.code),['DEMO-01','DEMO-02','DEMO-03'])
+})
+test('兩單位各自的備選不計費，換案及移除同步更新',()=>{
+  for(const office of data.offices){
+    for(const profile of cases){
+      const s=review(recommend(profile,networkRules(data,office.id)))
+      const before=familyPlan(s)
+      assert.equal(before.alternatives.length,s.items.length)
+      assert.deepEqual(before.alternatives.map(a=>a.name),s.items.map(i=>i.options[1][0]))
+      change(s,0,'swap','家屬偏好')
+      assert.equal(familyPlan(s).alternatives[0].name,before.services[0].name)
+      change(s,0,'remove','已自行安排')
+      assert.ok(!familyPlan(s).alternatives.some(a=>a.need===before.services[0].need))
+    }
+  }
 })

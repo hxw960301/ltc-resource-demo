@@ -114,5 +114,13 @@ export function familyPlan(state) {
     return {unconfirmed:provider?.partnership==='尚未建立合作',need:item.need,name,price:cost(item.unit,range),covered:!item.unit}
   })
   const {sums,pending}=totals(state)
-  return {services,sums,pending}
+  const alternatives=[]
+  for(const item of state.items){
+    if(item.removed) continue
+    const option=item.options[1-item.selected]
+    if(!option) continue
+    const [name,,provider]=option
+    alternatives.push({need:item.need,name,unconfirmed:provider?.partnership==='尚未建立合作'})
+  }
+  return {services,sums,pending,alternatives}
 }

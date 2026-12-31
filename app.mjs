@@ -141,15 +141,19 @@ async function start(){
     if(!family.hidden && event.key==='Escape') closeFamily()
   })
   function showFamily(){
-    const {services,sums,pending}=familyPlan(state)
+    const {services,sums,pending,alternatives}=familyPlan(state)
     if(!services.length) return
     const sheet=document.querySelector('#sheet')
     sheet.replaceChildren()
     const head=element(sheet,'div')
     head.className='row'
-    element(head,'b','長照資源整合平台　／　v0.5')
+    element(head,'b','長照資源整合平台　／　v0.5.1')
     element(head,'time',new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit'}))
     element(sheet,'h1','家屬說明頁')
+    const details=element(sheet,'div')
+    details.className='family-details'
+    element(details,'strong','辦理單位　'+office.name)
+    element(details,'span','示範個案代碼　'+chosen.code)
     element(sheet,'p','以下是為您的家人整理的 '+services.length+' 項服務建議。請與個管師確認服務時間、實際費用及可用名額。')
     const list=element(sheet,'div')
     list.className='services'
@@ -175,6 +179,17 @@ async function start(){
       element(sheet,'p','給付內服務未列入自費小計。實際額度以照管核定為準，服務單位依輪派與名額安排。')
     element(bill,'p','價格為虛構示意區間，不代表真實行情。')
     if(services.some(s=>s.unconfirmed)) element(sheet,'p','部分服務尚未建立合作，請由個管師人工確認後再安排。')
+    if(alternatives.length){
+      const box=element(sheet,'section')
+      box.className='alternatives'
+      element(box,'h2','備選服務')
+      element(box,'p','以下項目未安排，費用不計入小計。如需更換，請先與個管師確認。')
+      const list=element(box,'ul')
+      for(const option of alternatives){
+        element(list,'li',option.need+'｜'+option.name+(option.unconfirmed?'（尚未建立合作，須確認）':''))
+      }
+    }
+    element(sheet,'p','聯絡窗口　____________________').className='contact-line'
     element(sheet,'p','虛構示意資料，僅供展示。此頁僅供參考，不能作為給付核定或服務預約證明。').className='notice'
     workspace.hidden=footer.hidden=true
     family.hidden=false

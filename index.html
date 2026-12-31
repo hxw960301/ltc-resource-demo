@@ -107,18 +107,28 @@ dialog select{margin-top:6px}
 .services span:last-child{text-align:left}
 .bill{padding:14px}
 }
-@page{size:A4 portrait;margin:15mm}
+.family-details{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;border-block:1px solid #bfd2cc;padding:10px 0;margin:10px 0;color:#174239}
+.alternatives{margin:18px 0;padding:16px;border-left:4px solid #ad742e;background:#fcf6e8;break-inside:avoid}
+.alternatives ul{margin:8px 0 0;padding-left:1.3em}
+.alternatives li{display:list-item;padding:0;margin:4px 0;border:0;background:transparent}
+.contact-line{margin-top:20px;break-after:avoid}
+@page{size:A4 portrait;margin:12mm}
 @media print{
 body:has(#family:not([hidden])){background:white;color:#132f29;font:11pt/1.5 system-ui,"Microsoft JhengHei",sans-serif}
 body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!important}
 #family{width:100%;max-width:none;margin:0}
 #sheet{margin:0;padding:0;border:0}
 #sheet h1{font-size:21pt;margin:3mm 0}
-.services{margin:4mm 0}
-.services>div{padding:2.7mm 0;break-inside:avoid}
+.family-details{padding:1mm 0;margin:1mm 0}
+.alternatives{margin:2mm 0;padding:2mm 3mm;font-size:10pt}
+.alternatives ul{columns:2;column-gap:6mm;margin-top:1mm}
+.alternatives li{margin:0;break-inside:avoid}
+.contact-line{margin-top:3mm}
+.services{margin:2mm 0}
+.services>div{padding:1.2mm 0;break-inside:avoid}
 .bill{padding:3mm 5mm;margin:0 0 4mm;break-inside:avoid}
-.bill .row{margin:1mm 0}
-.notice{margin-top:4mm;padding-top:3mm;break-inside:avoid}
+.bill .row{margin:.4mm 0}
+.notice{margin-top:2mm;padding-top:2mm;break-inside:avoid}
 }
 
 #browse{margin-left:20px}
@@ -154,7 +164,7 @@ body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!im
 </style>
 </head>
 <body>
-<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">展示版 v0.5</span></div></header>
+<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">展示版 v0.5.1</span></div></header>
 <main class="wrap" id="home">
 <div class="hero">
 <div><div class="eyebrow">社區照顧　／　互動展示版</div>
@@ -217,5 +227,5 @@ body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!im
 <label>調整理由（必選）<select autofocus><option value="">請選擇理由</option></select></label>
 <div class="actions"><button id="cancel">取消</button><button id="apply" disabled>確認</button></div>
 </dialog>
-<footer class="wrap"><div class="about"><h2>關於本專案</h2><p>這是只使用虛構資料的靜態互動展示版。選擇與試算都在瀏覽器內完成，重新整理後即清除。</p><p>完整系統支援多角色權限、資料庫、個資加密、稽核與轉介。由於尚未完成獨立資安審查，完整系統維持私有，未在此公開。</p></div><span>v0.5　更新於 <time datetime="2026-12-31">2026/12/31</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
+<footer class="wrap"><div class="about"><h2>關於本專案</h2><p>這是只使用虛構資料的靜態互動展示版。選擇與試算都在瀏覽器內完成，重新整理後即清除。</p><p>完整系統支援多角色權限、資料庫、個資加密、稽核與轉介。由於尚未完成獨立資安審查，完整系統維持私有，未在此公開。</p></div><span>v0.5.1　更新於 <time datetime="2027-01-01">2027/01/01</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
 </body></html>
