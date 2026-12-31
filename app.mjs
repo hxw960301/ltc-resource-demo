@@ -33,7 +33,7 @@ async function start(){
   const dialog=document.querySelector('dialog')
   const reason=dialog.querySelector('select')
   const confirmButton=dialog.querySelector('#apply')
-  for(const [code,label] of reasons) reason.add(new Option(code+' · '+label,code))
+  for(const label of reasons) reason.add(new Option(label,label))
   reason.onchange=()=>confirmButton.disabled=!reason.value
   dialog.querySelector('#cancel').onclick=()=>dialog.close()
   let state
@@ -80,7 +80,7 @@ async function start(){
       if(item.removed){
         card.className='removed'
         const entry=state.history.find(e=>e.before===name&&e.after==='已移除')
-        element(card,'p','移除理由：'+entry.code+' · '+reasons.get(entry.code))
+        element(card,'p','移除理由：'+entry.code)
         return
       }
       element(card,'strong',cost(item.unit,range))
@@ -105,7 +105,7 @@ async function start(){
     for(const [unit,range] of sums){
       const line=element(summary,'div')
       line.className='row'
-      element(line,'span','每'+unit)
+      element(line,'span',unit)
       element(line,'strong','NT$ '+range.join('–'))
     }
     if(!sums.size) element(summary,'p','目前無已知自費金額')
@@ -118,7 +118,7 @@ async function start(){
     state.history.forEach(({before,after,code},i)=>{
       const line=element(log,'div')
       element(line,'strong',(i+1)+'. '+before+' → '+after)
-      element(line,'p',code+' · '+reasons.get(code))
+      element(line,'p',code)
     })
   }
   function update(){

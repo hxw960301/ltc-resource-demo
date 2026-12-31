@@ -26,11 +26,18 @@ export function recommend(profile, rules) {
 
 export function cost(unit,range) {
   if(!unit) return '給付內服務示意'
-  return range ? '自費約 NT$ '+range.join('–')+'／'+unit : '自費待確認'
+  return range ? '自費約 NT$ '+range.join('–')+'／'+unit : '自費待確認／'+unit
 }
 
-export const reasons = new Map([
-  ['R01','預算考量'], ['R02','家屬偏好'], ['R03','已有其他安排'], ['R04','服務時段不合']
+export const reasons = new Set([
+  "預算限制",
+  "家屬偏好",
+  "服務量能不足",
+  "服務區域不符",
+  "不符合實際需求",
+  "安全或使用條件不適合",
+  "照顧安排無法配合",
+  "已自行安排"
 ])
 
 export function review(plans) {
@@ -40,7 +47,7 @@ export function review(plans) {
 export function change(state,index,action,code) {
   const item=state.items[index]
   if(!item || item.removed || !reasons.has(code) || !['swap','remove'].includes(action))
-    throw new Error('請確認操作與理由碼')
+    throw new Error('請確認操作與理由')
   const before=item.options[item.selected][0]
   if(action==='remove') item.removed=true
   else item.selected=1-item.selected
@@ -53,7 +60,7 @@ export function totals({items}) {
   for(const item of items){
     if(item.removed || !item.unit) continue
     const [name,range]=item.options[item.selected]
-    if(!range){ pending.push(name); continue }
+    if(!range){ pending.push(name+"（"+item.unit+"）"); continue }
     const [min,max]=sums.get(item.unit)??[0,0]
     sums.set(item.unit,[min+range[0],max+range[1]])
   }

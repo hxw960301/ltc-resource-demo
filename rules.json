@@ -5,7 +5,7 @@
     "weight": 80,
     "primary": "移位輔具租借",
     "alternative": "助行器租借",
-    "unit": "月",
+    "unit": "每月",
     "price": [
       500,
       900
@@ -22,7 +22,7 @@
     "weight": 76,
     "primary": "浴室扶手安裝",
     "alternative": "止滑墊購置",
-    "unit": "次",
+    "unit": "一次性",
     "price": [
       1200,
       2600
@@ -50,7 +50,7 @@
     "weight": 68,
     "primary": "社區認知活動",
     "alternative": "到宅陪伴活動",
-    "unit": "次",
+    "unit": "每次",
     "price": [
       300,
       500
@@ -73,9 +73,9 @@
     "need": "餐飲",
     "enabled": true,
     "weight": 60,
-    "primary": "到宅送餐",
-    "alternative": "社區共餐",
-    "unit": "餐",
+    "primary": "到宅送餐（每日一餐）",
+    "alternative": "社區共餐（每日一餐）",
+    "unit": "每日",
     "price": [
       90,
       130
@@ -103,7 +103,7 @@
     "weight": 52,
     "primary": "社區陪伴",
     "alternative": "電話關懷",
-    "unit": "月",
+    "unit": "每月",
     "price": [
       200,
       400
