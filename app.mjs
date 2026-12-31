@@ -1,4 +1,4 @@
-import {displayedCapacity,previewRows,demoBatch,comparison,networkRules,filterNetwork,recommend,cost,reasons,review,change,totals,familyPlan} from './engine.mjs'
+import {displayedCapacity,comparison,networkRules,filterNetwork,recommend,cost,reasons,review,change,totals,familyPlan} from './engine.mjs'
 const form=document.querySelector('form'), output=document.querySelector('#result')
 function element(parent,tag,text='') {
   const node=document.createElement(tag)
@@ -147,7 +147,7 @@ async function start(){
     sheet.replaceChildren()
     const head=element(sheet,'div')
     head.className='row'
-    element(head,'b','長照資源整合平台　／　v0.6')
+    element(head,'b','長照資源整合平台　／　v0.5')
     element(head,'time',new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit'}))
     element(sheet,'h1','家屬說明頁')
     element(sheet,'p','以下是為您的家人整理的 '+services.length+' 項服務建議。請與個管師確認服務時間、實際費用及可用名額。')
@@ -293,7 +293,7 @@ async function start(){
     const profile={...Object.fromEntries(fieldsData),needs:fieldsData.getAll('needs')}
     officeText()
     story.replaceChildren()
-    element(story,'b',chosen.title+(chosen.age?' · 匯入時的評估摘要':' · 虛構故事'))
+    element(story,'b',chosen.title+' · 虛構故事')
     element(story,'p',chosen.story)
     element(story,'small','目前評估｜第 '+profile.level+' 級 · '+profile.home+' · '+profile.care+' · 預算'+profile.budget+' · '+(profile.needs.join('、')||'未選需求'))
     contrast=comparison(profile,data,office.id)
@@ -307,102 +307,11 @@ async function start(){
     for(const button of picker.children) button.setAttribute('aria-pressed',button.textContent===profile.title)
     update()
   }
-  const batch=demoBatch(data)
-  const load=document.querySelector('#load-demo')
-  const confirmImport=document.querySelector('#confirm-demo')
-  const undo=document.querySelector('#undo-demo')
-  const view=document.querySelector('#view-demo')
-  const preview=document.querySelector('#preview')
-  const rows=document.querySelector('#rows')
-  const feedback=document.querySelector('#feedback')
-  const phase=document.querySelector('#phase')
-  const stats=document.querySelector('#stats')
-  const batchLink=document.querySelector('#batch-link')
-  const section=document.querySelector('#import')
-  const rowClass=status=>status==='通過'?'valid':status==='缺少同意'?'missing':'issue'
-  function announce(step,message){
-    phase.textContent=step
-    feedback.textContent=message
-    feedback.focus({preventScroll:true})
-    section.scrollIntoView()
-  }
-  function resetBatch(){
-    const wasImported=batch.added.includes(chosen)
-    const removed=batch.undo()
-    rows.replaceChildren()
-    stats.replaceChildren()
-    preview.hidden=undo.hidden=view.hidden=batchLink.hidden=true
-    load.hidden=false
-    picker.querySelectorAll('[data-batch]').forEach(node=>node.remove())
-    if(wasImported){
-      document.querySelector('#sheet').replaceChildren()
-      choose(cases[0])
-    }
-    announce('步驟 1 / 3　載入範例','已撤銷 '+removed+' 筆，保留原有 '+cases.length+' 位示範個案。')
-  }
-  load.onclick=()=>{
-    if(batch.phase!=='empty') return
-    const results=batch.load()
-    const valid=results.filter(r=>r.status==='通過').length
-    for(const status of ['通過','欄位錯誤','缺少同意']){
-      const n=results.filter(r=>r.status===status).length
-      element(stats,'span',status+' '+n).className='result-chip '+rowClass(status)
-    }
-    for(const {row,number,status,detail} of results){
-      const tr=element(rows,'tr')
-      tr.className=rowClass(status)
-      element(tr,'th','第 '+number+' 列').scope='row'
-      function cell(label,main,sub){
-        const td=element(tr,'td',main)
-        td.dataset.label=label
-        element(td,'small',sub)
-      }
-      cell('年齡、縣市',row.age,row.area)
-      cell('等級與需求','第 '+row.level+' 級',row.needs.join('、'))
-      cell('居住與照顧',row.home,row.care)
-      cell('預算',row.budget,row.period||'未填期間')
-      const verdict=element(tr,'td')
-      element(verdict,'span',status).className='result-chip '+rowClass(status)
-      element(verdict,'small',detail)
-    }
-    load.hidden=true
-    preview.hidden=confirmImport.hidden=false
-    confirmImport.disabled=!valid
-    announce('步驟 2 / 3　驗證預覽','共 '+results.length+' 列，確認後加入 '+valid+' 筆，跳過 '+(results.length-valid)+' 筆。尚未匯入。')
-  }
-  confirmImport.onclick=()=>{
-    if(batch.phase!=='preview') return
-    const checks=previewRows(data)
-    const rejected=checks.filter(x=>x.status==='欄位錯誤').length
-    const missing=checks.filter(x=>x.status==='缺少同意').length
-    const imported=batch.confirm()
-    for(const p of imported) addCase(p,true)
-    preview.hidden=confirmImport.hidden=true
-    undo.hidden=view.hidden=batchLink.hidden=false
-    announce('步驟 3 / 3　匯入完成','已加入 '+imported.length+' 筆，跳過 '+(data.sampleRows.length-imported.length)+' 筆（欄位錯誤 '+rejected+'、缺少同意 '+missing+'）。目前共 '+(cases.length+imported.length)+' 位示範個案。')
-  }
-  undo.onclick=resetBatch
-  view.onclick=()=>{
-    picker.querySelector('[data-batch]').focus({preventScroll:true})
-    picker.scrollIntoView({block:'start'})
-  }
-  function addCase(p,imported=false){
+  for(const p of cases){
     const btn=element(picker,'button',p.title)
     btn.type='button'
-    if(imported){
-      btn.dataset.batch='demo'
-      btn.setAttribute('aria-pressed','false')
-    }
-    btn.onclick=()=>{
-      if(imported){
-        office=offices.find(o=>o.area===p.area)
-        officePicker.value=office.id
-        rules=networkRules(data,office.id)
-      }
-      choose(p)
-    }
+    btn.onclick=()=>choose(p)
   }
-  for(const p of cases) addCase(p)
   form.onchange=()=>{
     for(const button of picker.children) button.setAttribute('aria-pressed','false')
     update()
