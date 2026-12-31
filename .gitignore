@@ -1,0 +1,22 @@
+# Local previews, reports and screenshots
+/outputs/
+/screenshots/
+/test-results/
+/playwright-report/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.pdf
+
+# Local settings and dependencies
+.env
+.env.*
+*.pem
+*.key
+node_modules/
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
