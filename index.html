@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>長照資源整合平台｜展示版</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f4;color:#163f39;font:1rem/1.75 system-ui,"Microsoft JhengHei",sans-serif}
+.wrap{width:min(100% - 36px,1024px);margin:auto}
+header{position:sticky;top:0;z-index:1;background:#123f39;color:white}
+header .wrap,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header .wrap{min-height:58px;padding:8px 0;font-size:.875rem;font-weight:600}
+.tag{background:#ffdf9a;color:#593810;border-radius:20px;padding:3px 12px;font-size:.82rem}
+.hero{display:grid;align-items:center;grid-template-columns:3fr 2fr;gap:36px;padding:64px 0 44px}
+.eyebrow,b{color:#196b60;font-weight:700;letter-spacing:.1em;font-size:.88rem}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.68rem,5vw,3.4rem);line-height:1.3;margin:10px 0 18px;letter-spacing:.015em}
+p{color:#425b56}
+.intro{font-size:1.08rem;max-width:32em}
+svg{width:100%;display:block}
+aside{background:#e3efe8;border-left:4px solid #25786b;padding:15px 20px;font-weight:600;border-radius:0 10px 10px 0}
+section{margin:38px 0 48px}
+h2{font-size:1.35rem}
+.row span{font-size:.9rem;color:#52665f}
+ol{padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;list-style:none}
+li{padding:20px;background:white;border:1px solid #d9e1da;border-radius:16px}
+h3{margin:8px 0 4px;font-size:1.13rem}
+li p{font-size:.95rem}
+footer{border-top:1px solid #cfdad2;padding:14px 0 24px;font-size:.86rem;color:#50645e}
+a{display:inline-flex;align-items:center;min-height:44px;color:#126357;text-underline-offset:4px;font-weight:bold}
+@media(max-width:880px){ol{grid-template-columns:1fr 1fr}.hero{grid-template-columns:3fr 2fr;gap:14px;padding:38px 0}.intro{font-size:1rem}}
+@media(max-width:660px){.hero{display:block;position:relative;padding:34px 0 24px}svg{width:78px;position:absolute;top:7px;right:0}h1{margin:15px 0 12px}section{margin:24px 0}ol{grid-template-columns:1fr;gap:9px}li{padding:13px 15px;display:grid;grid-template-columns:32px 1fr;align-items:baseline}h3{margin:0}li p{grid-column:2}aside{padding:12px 14px}footer{font-size:.8rem}header .wrap{font-size:.82rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">建置中 v0.1</span></div></header>
+<main class="wrap">
+<div class="hero">
+<div><div class="eyebrow">社區照顧　／　互動展示版</div>
+<h1>長照資源整合平台</h1>
+<p class="intro">找居家照顧、接送或送餐服務時，個管師常得逐一查找分散的資訊。平台將依照長者的需求與預算，整理可選的服務和費用，方便個管師與家屬一起討論。</p></div>
+<svg viewBox="0 0 400 242" aria-hidden="true">
+<circle cx="288" cy="65" r="42" fill="#f7cb70"/>
+<path fill="#c2dfce" d="M4 181Q85 36 215 136T396 165Q366 235 204 231T4 181"/>
+<path fill="#79b49e" d="M27 206Q116 199 219 132T397 164Q371 239 216 238T27 206"/>
+<path d="M130 233Q286 193 198 162" fill="none" stroke="#fff5d8" stroke-width="23"/>
+<g stroke="#154f46" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#fffcf1" d="M118 169V90L192 35L267 90V169Z"/>
+<path fill="none" d="M99 101L192 25L285 101"/>
+<path fill="#efaa71" d="M170 169V133A22 22 0 0 1 214 133V169Z"/>
+<path fill="#f29772" stroke="none" d="M192 99L171 79C155 60 185 48 192 67C202 48 229 61 213 79Z"/>
+<path fill="#347e69" d="M67 176C12 176 46 77 67 77S123 176 67 176M321 185C262 185 306 107 321 107S380 185 321 185"/>
+<path d="M67 135V196M321 151V205"/></g></svg>
+</div>
+<aside>輔助個管師找資源，不取代照管評估與給付核定。</aside>
+<section aria-labelledby="next"><div class="row"><h2 id="next">功能預告</h2><span>以下功能建置中</span></div>
+<ol>
+<li><b>01</b><h3>示範個案</h3><p>從三種虛構情境認識不同的照顧需求。</p></li>
+<li><b>02</b><h3>規則產生套餐</h3><p>依需求列出主方案、備選服務與預估自費。</p></li>
+<li><b>03</b><h3>審核調整</h3><p>由個管師調整服務，記下原因並重算費用。</p></li>
+<li><b>04</b><h3>家屬說明頁</h3><p>把討論後的方案整理成可列印的說明單。</p></li>
+</ol></section>
+</main>
+<footer class="wrap"><span>v0.1　更新於 <time datetime="2026-12-31">2026/12/31</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
+</body></html>
