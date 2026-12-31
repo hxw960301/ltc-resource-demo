@@ -1,4 +1,4 @@
-import {cases,recommend,cost} from './engine.mjs'
+import {cases,recommend,cost,reasons,review,change,totals} from './engine.mjs'
 const form=document.querySelector('form'), output=document.querySelector('#result')
 function element(parent,tag,text='') {
   const node=document.createElement(tag)
@@ -30,26 +30,102 @@ async function start(){
     Object.assign(box,{type:'checkbox',name:'needs',value:rule.need})
     label.append(rule.need)
   }
+  const dialog=document.querySelector('dialog')
+  const reason=dialog.querySelector('select')
+  const confirmButton=dialog.querySelector('#apply')
+  for(const [code,label] of reasons) reason.add(new Option(code+' · '+label,code))
+  reason.onchange=()=>confirmButton.disabled=!reason.value
+  dialog.querySelector('#cancel').onclick=()=>dialog.close()
+  let state
+  function request(index,action){
+    const item=state.items[index]
+    const from=item.options[item.selected][0]
+    const remove=action==='remove'
+    dialog.querySelector('h2').textContent=remove?'移除服務':'更換服務'
+    dialog.querySelector('p').textContent=remove?from+' 將保留為唯讀紀錄，不再計費。':from+' → '+item.options[1-item.selected][0]
+    reason.value=''
+    confirmButton.disabled=true
+    confirmButton.textContent=remove?'確認移除':'確認更換'
+    confirmButton.onclick=()=>{
+      change(state,index,action,reason.value)
+      dialog.close()
+      render()
+      output.querySelectorAll('article')[index].focus({preventScroll:true})
+    }
+    dialog.showModal()
+  }
+  function render(){
+    output.replaceChildren()
+    const active=state.items.filter(item=>!item.removed).length
+    const heading=element(output,'div')
+    heading.className='row'
+    element(heading,'h2','方案審核')
+    element(heading,'span','採用 '+active+' 項 · 已移除 '+(state.items.length-active)+' 項')
+    if(!state.items.length) return element(output,'p','請勾選至少一項主要需求。')
+    const columns=element(output,'div')
+    columns.className='columns'
+    const list=element(columns,'div')
+    list.id='review'
+    list.tabIndex=-1
+    state.items.forEach((item,index)=>{
+      const card=element(list,'article')
+      card.tabIndex=-1
+      const [name,range]=item.options[item.selected]
+      const [alt,price]=item.options[1-item.selected]
+      const top=element(card,'div')
+      top.className='row'
+      element(top,'b',item.need)
+      element(top,'span',item.removed?'已移除 · 唯讀':item.selected?'已改用備選':'主方案').className='badge'
+      element(card,'h3',name)
+      if(item.removed){
+        card.className='removed'
+        const entry=state.history.find(e=>e.before===name&&e.after==='已移除')
+        element(card,'p','移除理由：'+entry.code+' · '+reasons.get(entry.code))
+        return
+      }
+      element(card,'strong',cost(item.unit,range))
+      element(card,'p',(item.selected?'原方案':'備選')+'｜'+alt+' · '+cost(item.unit,price))
+      element(card,'p','原推薦原因｜'+item.reasons.join('、'))
+      if(!item.unit){
+        element(card,'p','虛構單位輪派順序：① 青禾站（名額已滿） → ② 松果站（暫停接案） → ③ 晴川站（可接案）')
+        element(card,'p','不指定單位，不計入自費。實際額度以照管核定為準。')
+      }
+      const actions=element(card,'div')
+      actions.className='actions'
+      element(actions,'button',item.selected?'換回原方案':'換成備選').onclick=()=>request(index,'swap')
+      element(actions,'button','移除').onclick=()=>request(index,'remove')
+    })
+    const side=element(columns,'div')
+    side.className='side'
+    const summary=element(side,'div')
+    summary.className='summary'
+    summary.setAttribute('role','status')
+    element(summary,'h3','預估自費小計')
+    const {sums,pending}=totals(state)
+    for(const [unit,range] of sums){
+      const line=element(summary,'div')
+      line.className='row'
+      element(line,'span','每'+unit)
+      element(line,'strong','NT$ '+range.join('–'))
+    }
+    if(!sums.size) element(summary,'p','目前無已知自費金額')
+    for(const name of pending) element(summary,'p',name+'：待確認')
+    element(summary,'small','每項以一單位示意。給付內服務與待確認金額不列入小計。')
+    const log=element(side,'div')
+    log.className='history'
+    element(log,'h3','修改紀錄 · '+state.history.length+' 筆')
+    element(log,'p','示範紀錄，僅存於本次瀏覽，不是正式稽核證據')
+    state.history.forEach(({before,after,code},i)=>{
+      const line=element(log,'div')
+      element(line,'strong',(i+1)+'. '+before+' → '+after)
+      element(line,'p',code+' · '+reasons.get(code))
+    })
+  }
   function update(){
     const data=new FormData(form)
     const profile={...Object.fromEntries(data),needs:data.getAll('needs')}
-    const plans=recommend(profile,rules)
-    output.replaceChildren()
-    element(output,'h3','推薦方案 · '+plans.length+' 項')
-    if(!plans.length) element(output,'p','請勾選至少一項主要需求。')
-    for(const plan of plans){
-      const item=element(output,'article')
-      element(item,'b',plan.need)
-      plan.options.forEach(([name,range],i)=>{
-        element(item,i?'p':'h3',(i?'備選｜':'主方案｜')+name+' · '+cost(plan.unit,range))
-      })
-      element(item,'p','推薦原因｜'+plan.reasons.join('、'))
-      if(!plan.unit){
-        element(item,'p','符合條件的虛構單位輪派順序（主方案與備選各自適用）')
-        element(item,'p','① 青禾站（名額已滿） → ② 松果站（暫停接案） → ③ 晴川站（可接案）')
-        element(item,'p','不指定單位，不計入自費。實際額度以照管核定為準。')
-      }
-    }
+    state=review(recommend(profile,rules))
+    render()
   }
   function choose(profile){
     for(const key of ['level','home','care','budget']) form.elements[key].value=profile[key]

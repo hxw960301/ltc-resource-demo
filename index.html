@@ -61,10 +61,33 @@ html{scroll-padding-top:80px}
 .about h2{font-size:1.1rem;margin-bottom:5px}
 @media(max-width:760px){.guide{grid-template-columns:1fr}.guide li{padding:12px 16px}.primary{justify-content:center;width:100%}}
 @media(max-width:360px){html{scroll-padding-top:106px}.hero svg{display:none}}
+
+.columns{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(285px,1fr);gap:20px}
+.actions{display:flex;gap:10px;margin-top:16px}
+article button:first-child,#apply{background:#145b4e;color:#fff}
+article button:last-child{color:#92342a;border-color:#c5948d;width:40%}
+button:disabled{opacity:.5;cursor:not-allowed}
+.badge{padding:2px 10px;border-radius:20px;background:#e3efe8;color:#20574a}
+.removed{background:#f0f0eb;border-style:dashed}
+.removed .badge{background:#e5e3da;color:#514b3c}
+.side{margin-top:14px}
+.summary,.history{border-radius:14px;padding:18px;margin-bottom:14px}
+.summary{background:#144e45;color:white}
+.summary p,.summary .row span,.summary small{color:#edf9f6}
+.summary .row,.history>div{border-top:1px solid #bcd1c9;padding-top:10px;margin-top:10px}
+.summary small{display:block;margin-top:12px;font-size:.87rem}
+.history{background:#e7efe9}
+.history p{font-size:.92rem}
+.summary h3,.history h3{margin-top:0}
+dialog{width:min(420px,92%);padding:22px;border:0;border-radius:18px;color:#163f39}
+dialog::backdrop{background:#102f2bb3}
+dialog label{display:block;margin-top:16px}
+dialog select{margin-top:6px}
+@media(max-width:740px){.columns{display:block}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">展示版 v0.2</span></div></header>
+<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">展示版 v0.3</span></div></header>
 <main class="wrap">
 <div class="hero">
 <div><div class="eyebrow">社區照顧　／　互動展示版</div>
@@ -89,16 +112,21 @@ html{scroll-padding-top:80px}
 <ol class="guide">
 <li><b>01 <span aria-hidden="true">↗</span></b><h3><a href="#try">選一位示範個案</a></h3><p>試選「獨居且預算有限」，查看預設的照顧需求。</p></li>
 <li><b>02 <span aria-hidden="true">↗</span></b><h3><a href="#result">看系統產生的套餐</a></h3><p>比較主方案與備選，再把預算從低改為高，看看餐飲建議如何改變。</p></li>
-<li><b>03 <span class="tag">建置中</span></b><h3>調整方案並列印家屬說明頁</h3><p>預計可替換或移除服務、記錄理由，再開啟家屬說明頁列印。</p></li>
+<li><b>03 <span aria-hidden="true">↗</span></b><h3><a href="#result">審核與調整方案</a></h3><p>選擇理由後換成備選或移除服務，查看小計與修改紀錄。家屬說明頁與列印建置中。</p></li>
 </ol></section>
 <section aria-labelledby="try">
 <h2 id="try" tabindex="-1">選擇示範個案</h2>
-<p>選取一個情境後，可調整任一欄位。推薦會即時更新，重新整理即清除。</p>
+<p>切換個案、調整評估或重新整理，都會重建方案並清除本次修改紀錄。</p>
 <form autocomplete="off"></form>
-<div id="result" tabindex="-1" aria-live="polite">載入虛構資料中…</div>
+<div id="result" tabindex="-1">載入虛構資料中…</div>
 </section>
 <script type="module" src="./app.mjs"></script>
 
 </main>
-<footer class="wrap"><div class="about"><h2>關於本專案</h2><p>這是只使用虛構資料的靜態互動展示版。選擇與試算都在瀏覽器內完成，重新整理後即清除。</p><p>完整系統支援多角色權限、資料庫、個資加密、稽核與轉介。由於尚未完成獨立資安審查，完整系統維持私有，未在此公開。</p></div><span>v0.2　更新於 <time datetime="2026-12-31">2026/12/31</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
+<dialog aria-labelledby="action-title">
+<h2 id="action-title"></h2><p></p>
+<label>理由碼（必選）<select autofocus><option value="">請選擇理由</option></select></label>
+<div class="actions"><button id="cancel">取消</button><button id="apply" disabled>確認</button></div>
+</dialog>
+<footer class="wrap"><div class="about"><h2>關於本專案</h2><p>這是只使用虛構資料的靜態互動展示版。選擇與試算都在瀏覽器內完成，重新整理後即清除。</p><p>完整系統支援多角色權限、資料庫、個資加密、稽核與轉介。由於尚未完成獨立資安審查，完整系統維持私有，未在此公開。</p></div><span>v0.3　更新於 <time datetime="2026-12-31">2026/12/31</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
 </body></html>
