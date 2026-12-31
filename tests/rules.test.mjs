@@ -1,8 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {cases,recommend,cost} from '../engine.mjs'
-const rules=JSON.parse(readFileSync(new URL('../rules.json',import.meta.url)))
+import {comparison,networkRules,filterNetwork,recommend,cost} from '../engine.mjs'
+const data=JSON.parse(readFileSync(new URL('../rules.json',import.meta.url)))
+const {cases}=data
+const rules=networkRules(data,'A')
 for(const p of cases) test(p.title,()=>{
   const result=recommend(p,rules)
   assert.equal(result.length,p.needs.length)
@@ -51,6 +53,7 @@ test('同單位加總，不同單位分列',()=>{
 })
 test('給付內不計費，未知價格列為待確認',()=>{
   const s=sample(1)
+  s.items.find(i=>i.unit).options[1][1]=null // 未報價的邊界測試
   assert.equal(totals(s).sums.size,1)
   change(s,s.items.findIndex(r=>r.unit),'swap','照顧安排無法配合')
   assert.deepEqual(totals(s),{sums:new Map(),pending:['到宅陪伴活動（每次）']})
@@ -97,9 +100,91 @@ test('家屬頁僅列採用中服務，排除備選、移除與內部紀錄',()=
 })
 test('家屬頁區分給付、待確認與已知費用',()=>{
   const s=sample(1)
+  s.items.find(i=>i.unit).options[1][1]=null // 未報價的邊界測試
   change(s,s.items.findIndex(i=>i.unit),'swap','服務區域不符')
   const data=familyPlan(s)
   assert.equal(data.services.filter(i=>i.covered).length,2)
   assert.deepEqual(data.pending,['到宅陪伴活動（每次）'])
   assert.equal(data.sums.size,0)
+})
+
+import {createHash} from 'node:crypto'
+const blocked=JSON.parse(readFileSync(new URL('./blocked.json',import.meta.url))).entries
+function hasBlocked(value,entries=blocked){
+  const text=value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+  const digests=new Set(entries.map(e=>e[1]))
+  for(const size of new Set(entries.map(e=>e[0]))){
+    for(let i=0;i<=text.length-size;i++){
+      if(digests.has(createHash('sha256').update(text.slice(i,i+size)).digest('hex')))return true
+    }
+  }
+  return false
+}
+test('虛構命名、黑名單與聯絡資料防漏',()=>{
+  assert.ok(data.notice.startsWith('全部為虛構'))
+  assert.equal(new Set(data.resources.map(r=>r.name)).size,32)
+  assert.ok(blocked.length>=60)
+  assert.ok(hasBlocked('虛構島・示 範坊',[[2,createHash('sha256').update('示範').digest('hex')]]))
+  for(const r of data.resources){
+    assert.match(r.name,/^虛構島・(棉鯨踏月|豆星織雲|柚舟拾光|栗鹿聽潮)(輔具坊|安居工坊|照顧站|陪伴室|喘息小屋|食堂|接送隊|鄰里客廳)$/)
+    assert.equal(r.contact,'（示意）聯絡窗口')
+  }
+  const raw=JSON.stringify(data)
+  assert.equal(hasBlocked(raw),false)
+  assert.doesNotMatch(raw,/https?:|www\.|@|\d{5}|\d+號|路\d|街\d|醫院|政府|股份有限公司|統編/)
+})
+test('八類各四筆，必填欄位、名額、區域與給付限制',()=>{
+  const cats=['輔具','居家改造','給付內長照服務','社區據點','自費服務','交通','餐飲','喘息']
+  assert.equal(data.resources.length,32)
+  assert.equal(new Set(data.resources.map(r=>r.id)).size,32)
+  for(const category of cats)assert.equal(filterNetwork(data.resources,{category}).length,4)
+  for(const r of data.resources){
+    for(const key of ['id','name','category','description','service','contact'])assert.ok(r[key]?.trim())
+    assert.ok(r.areas.length && r.areas.every(a=>['示範市','示範縣'].includes(a)))
+    assert.ok(['已簽約','尚未建立合作'].includes(r.partnership))
+    assert.ok(['可接案','名額已滿','暫停接案'].includes(r.capacity))
+    if(['給付內長照服務','交通','喘息'].includes(r.category)){
+      assert.ok(Number.isInteger(r.rank))
+      assert.ok(!('price' in r || 'unit' in r))
+    }else{
+      assert.ok(['一次性','每次','每日','每月'].includes(r.unit))
+      assert.ok(r.price.length===2 && r.price.every(Number.isFinite) && r.price[1]>=r.price[0] && r.price[0]>0)
+    }
+  }
+})
+test('兩單位的推薦均符合服務區域、名額與給付輪派順序',()=>{
+  for(const o of data.offices){
+    const plans=recommend({...cases[0],needs:rules.map(r=>r.need)},networkRules(data,o.id))
+    assert.equal(plans.length,8)
+    for(const plan of plans){
+      if(plan.rotation){
+        assert.deepEqual(plan.rotation.map(r=>r.rank),[1,2,3])
+        assert.ok(plan.rotation.every(r=>r.areas.includes(o.area)&&r.partnership==='已簽約'))
+        assert.equal(plan.rotation.filter(r=>r.capacity==='可接案').length,1)
+        assert.ok(plan.options.every(option=>!option[1]&&!option[2]))
+      }else for(const [,price,r] of plan.options){
+        assert.equal(r.capacity,'可接案')
+        assert.ok(r.areas.includes(o.area))
+        assert.equal(plan.unit,r.unit)
+        assert.deepEqual(price,r.price)
+      }
+    }
+  }
+})
+for(const p of cases)test(p.title+'：故事與單位切換',()=>{
+  assert.ok(p.story.length>=80&&p.story.length<=120)
+  const [a,b]=data.offices.map(o=>recommend(p,networkRules(data,o.id)))
+  assert.notDeepEqual(a.map(i=>i.options[0][0]).sort(),b.map(i=>i.options[0][0]).sort())
+  assert.notDeepEqual(a.map(i=>i.score),b.map(i=>i.score))
+  const text=comparison(p,data,'A')
+  assert.ok(a.some(i=>text.includes(i.options[0][0])))
+  assert.ok(b.some(i=>text.includes(i.options[0][0])))
+})
+test('未合作提醒隨調整更新，四種單位不混算',()=>{
+  const s=sample()
+  assert.equal(familyPlan(s).services[0].unconfirmed,false)
+  change(s,0,'swap','家屬偏好')
+  assert.equal(familyPlan(s).services[0].unconfirmed,true)
+  const b=review(recommend({...cases[0],needs:rules.map(r=>r.need)},networkRules(data,'B')))
+  assert.deepEqual([...totals(b).sums],[['一次性',[900,1800]],['每次',[350,580]],['每日',[40,48]],['每月',[600,1050]]])
 })

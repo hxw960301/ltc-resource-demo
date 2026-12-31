@@ -1,114 +1,703 @@
-[
-  {
-    "need": "行動協助",
-    "enabled": true,
-    "weight": 80,
-    "primary": "移位輔具租借",
-    "alternative": "助行器租借",
-    "unit": "每月",
-    "price": [
-      500,
-      900
-    ],
-    "other": [
-      250,
-      400
-    ],
-    "reason": "減少起身與移動時的負擔"
-  },
-  {
-    "need": "居家安全",
-    "enabled": true,
-    "weight": 76,
-    "primary": "浴室扶手安裝",
-    "alternative": "止滑墊購置",
-    "unit": "一次性",
-    "price": [
-      1200,
-      2600
-    ],
-    "other": [
-      300,
-      600
-    ],
-    "reason": "改善居家動線中的障礙"
-  },
-  {
-    "need": "日常照顧",
-    "enabled": true,
-    "weight": 72,
-    "primary": "居家服務",
-    "alternative": "日間照顧",
-    "unit": null,
-    "price": null,
-    "other": null,
-    "reason": "補足日常生活協助"
-  },
-  {
-    "need": "記憶與生活支持",
-    "enabled": true,
-    "weight": 68,
-    "primary": "社區認知活動",
-    "alternative": "到宅陪伴活動",
-    "unit": "每次",
-    "price": [
-      300,
-      500
-    ],
-    "other": null,
-    "reason": "安排固定的生活與社交活動"
-  },
-  {
-    "need": "喘息",
-    "enabled": true,
-    "weight": 64,
-    "primary": "居家喘息",
-    "alternative": "機構喘息",
-    "unit": null,
-    "price": null,
-    "other": null,
-    "reason": "讓主要照顧者有休息時間"
-  },
-  {
-    "need": "餐飲",
-    "enabled": true,
-    "weight": 60,
-    "primary": "到宅送餐（每日一餐）",
-    "alternative": "社區共餐（每日一餐）",
-    "unit": "每日",
-    "price": [
-      90,
-      130
-    ],
-    "other": [
-      50,
-      80
-    ],
-    "reason": "提供穩定的餐食來源"
-  },
-  {
-    "need": "交通",
-    "enabled": true,
-    "weight": 56,
-    "primary": "交通接送",
-    "alternative": "社區接駁",
-    "unit": null,
-    "price": null,
-    "other": null,
-    "reason": "協助安排外出交通"
-  },
-  {
-    "need": "社區支持",
-    "enabled": true,
-    "weight": 52,
-    "primary": "社區陪伴",
-    "alternative": "電話關懷",
-    "unit": "每月",
-    "price": [
-      200,
-      400
-    ],
-    "other": null,
-    "reason": "定期與社區保持聯繫"
-  }
-]
+{
+  "notice": "全部為虛構示意資料，僅供展示。價格為示意區間，不代表真實行情。",
+  "offices": [
+    {
+      "id": "A",
+      "name": "都會型單位 A",
+      "area": "示範市",
+      "note": "據點密集、接駁方便，優先安排社區活動與共餐，並提供到宅安裝。",
+      "weights": {
+        "社區支持": 12,
+        "記憶與生活支持": 12,
+        "居家安全": 8
+      }
+    },
+    {
+      "id": "B",
+      "name": "偏鄉型單位 B",
+      "area": "示範縣",
+      "note": "聚落分散、車班較少，優先安排到宅服務、巡迴支援與預約接送。",
+      "weights": {
+        "交通": 48,
+        "喘息": 16,
+        "行動協助": 32
+      }
+    }
+  ],
+  "cases": [
+    {
+      "title": "禾奶奶｜行動不便",
+      "level": 4,
+      "needs": [
+        "行動協助",
+        "居家安全"
+      ],
+      "home": "居家有障礙",
+      "care": "家屬可部分協助",
+      "budget": "中",
+      "story": "禾奶奶最喜歡在窗邊照顧盆栽，最近從椅子起身和跨過浴室門檻都很吃力。女兒同住，白天要上班，只有早晚能搭把手。家裡浴室沒有扶手，地面又容易濕滑。母女希望先試租輔具，再用有限的積蓄改善最常走的路線。"
+    },
+    {
+      "title": "杉爺爺｜記憶支持",
+      "level": 5,
+      "needs": [
+        "日常照顧",
+        "記憶與生活支持",
+        "喘息"
+      ],
+      "home": "與家人同住",
+      "care": "照顧者年長",
+      "budget": "高",
+      "story": "杉爺爺和年長的伴侶住在一起。失智後，他常忘記剛吃過飯，換衣服時也需要一步步提醒。伴侶每天陪他整理舊照片，卻很久沒有時間出門休息。孩子們願意多分擔一些費用，希望安排固定的生活協助、熟悉的活動和每週一段替手時間。"
+    },
+    {
+      "title": "穗阿姨｜獨居生活",
+      "level": 3,
+      "needs": [
+        "餐飲",
+        "交通",
+        "社區支持"
+      ],
+      "home": "獨居",
+      "care": "缺乏固定照顧者",
+      "budget": "低",
+      "story": "穗阿姨獨居，孩子在外地工作，沒有固定照顧者。她平常靠少量生活費過日子，去市場得轉車，有時只吃一餐。她想和鄰居一起吃午飯，也希望有人定期問候。若住處離據點太遠，就需要能送到家的餐食，以及外出時可預約的接送。"
+    }
+  ],
+  "rules": [
+    {
+      "need": "行動協助",
+      "category": "輔具",
+      "weight": 80,
+      "enabled": true,
+      "reason": "減少起身與移動時的負擔"
+    },
+    {
+      "need": "居家安全",
+      "category": "居家改造",
+      "weight": 76,
+      "enabled": true,
+      "reason": "改善居家動線中的障礙"
+    },
+    {
+      "need": "日常照顧",
+      "category": "給付內長照服務",
+      "weight": 72,
+      "enabled": true,
+      "reason": "補足日常生活協助",
+      "services": [
+        "居家服務",
+        "日間照顧"
+      ]
+    },
+    {
+      "need": "記憶與生活支持",
+      "category": "自費服務",
+      "weight": 68,
+      "enabled": true,
+      "reason": "安排固定的生活與社交活動"
+    },
+    {
+      "need": "喘息",
+      "category": "喘息",
+      "weight": 64,
+      "enabled": true,
+      "reason": "讓主要照顧者有休息時間",
+      "services": [
+        "居家喘息",
+        "機構喘息"
+      ]
+    },
+    {
+      "need": "餐飲",
+      "category": "餐飲",
+      "weight": 60,
+      "enabled": true,
+      "reason": "提供穩定的餐食來源"
+    },
+    {
+      "need": "交通",
+      "category": "交通",
+      "weight": 56,
+      "enabled": true,
+      "reason": "協助安排外出交通",
+      "services": [
+        "交通接送",
+        "社區接駁"
+      ]
+    },
+    {
+      "need": "社區支持",
+      "category": "社區據點",
+      "weight": 52,
+      "enabled": true,
+      "reason": "定期與社區保持聯繫"
+    }
+  ],
+  "resources": [
+    {
+      "id": "demo-0-0",
+      "name": "虛構島・棉鯨踏月輔具坊",
+      "category": "輔具",
+      "areas": [
+        "示範市"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "到宅試用移位輔具，含每月一次的調整。",
+      "contact": "（示意）聯絡窗口",
+      "service": "移位輔具租借",
+      "price": [
+        500,
+        900
+      ],
+      "unit": "每月",
+      "priority": 1
+    },
+    {
+      "id": "demo-0-1",
+      "name": "虛構島・豆星織雲輔具坊",
+      "category": "輔具",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "依身高調整助行器，提供短期試租。",
+      "contact": "（示意）聯絡窗口",
+      "service": "助行器租借",
+      "price": [
+        250,
+        400
+      ],
+      "unit": "每月",
+      "priority": 2
+    },
+    {
+      "id": "demo-0-2",
+      "name": "虛構島・柚舟拾光輔具坊",
+      "category": "輔具",
+      "areas": [
+        "示範縣"
+      ],
+      "partnership": "尚未建立合作",
+      "capacity": "可接案",
+      "description": "巡迴車定期到村，提供移位輔具試租與換修。",
+      "contact": "（示意）聯絡窗口",
+      "service": "巡迴輔具租借",
+      "price": [
+        450,
+        750
+      ],
+      "unit": "每月",
+      "priority": 1
+    },
+    {
+      "id": "demo-0-3",
+      "name": "虛構島・栗鹿聽潮輔具坊",
+      "category": "輔具",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "尚未建立合作",
+      "capacity": "名額已滿",
+      "description": "備有折疊輪椅，供短期外出使用。",
+      "contact": "（示意）聯絡窗口",
+      "service": "輪椅短租",
+      "price": [
+        350,
+        550
+      ],
+      "unit": "每月",
+      "priority": 3
+    },
+    {
+      "id": "demo-1-0",
+      "name": "虛構島・棉鯨踏月安居工坊",
+      "category": "居家改造",
+      "areas": [
+        "示範市"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "先量測常用動線，再安排浴室扶手安裝。",
+      "contact": "（示意）聯絡窗口",
+      "service": "浴室扶手安裝",
+      "price": [
+        1200,
+        2600
+      ],
+      "unit": "一次性",
+      "priority": 1
+    },
+    {
+      "id": "demo-1-1",
+      "name": "虛構島・豆星織雲安居工坊",
+      "category": "居家改造",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "尚未建立合作",
+      "capacity": "可接案",
+      "description": "依浴室尺寸提供止滑墊與鋪設說明。",
+      "contact": "（示意）聯絡窗口",
+      "service": "止滑墊購置",
+      "price": [
+        300,
+        600
+      ],
+      "unit": "一次性",
+      "priority": 2
+    },
+    {
+      "id": "demo-1-2",
+      "name": "虛構島・柚舟拾光安居工坊",
+      "category": "居家改造",
+      "areas": [
+        "示範縣"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "到宅量測高低差，協助選配可移動斜坡板。",
+      "contact": "（示意）聯絡窗口",
+      "service": "門檻斜坡板購置",
+      "price": [
+        900,
+        1800
+      ],
+      "unit": "一次性",
+      "priority": 1
+    },
+    {
+      "id": "demo-1-3",
+      "name": "虛構島・栗鹿聽潮安居工坊",
+      "category": "居家改造",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "尚未建立合作",
+      "capacity": "暫停接案",
+      "description": "評估浴室及走道照明，安排感應燈施工。",
+      "contact": "（示意）聯絡窗口",
+      "service": "浴室照明改善",
+      "price": [
+        800,
+        1600
+      ],
+      "unit": "一次性",
+      "priority": 3
+    },
+    {
+      "id": "demo-2-0",
+      "name": "虛構島・棉鯨踏月照顧站",
+      "category": "給付內長照服務",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "已簽約",
+      "capacity": "名額已滿",
+      "description": "早班可協助穿衣與備餐，另設日間活動。",
+      "contact": "（示意）聯絡窗口",
+      "rank": 1,
+      "service": "居家服務、日間照顧"
+    },
+    {
+      "id": "demo-2-1",
+      "name": "虛構島・豆星織雲照顧站",
+      "category": "給付內長照服務",
+      "areas": [
+        "示範市"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "提供平日到宅生活協助及半日團體照顧。",
+      "contact": "（示意）聯絡窗口",
+      "rank": 2,
+      "service": "居家服務、日間照顧"
+    },
+    {
+      "id": "demo-2-2",
+      "name": "虛構島・柚舟拾光照顧站",
+      "category": "給付內長照服務",
+      "areas": [
+        "示範縣"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "依聚落排班，銜接居家與日間照顧。",
+      "contact": "（示意）聯絡窗口",
+      "rank": 2,
+      "service": "居家服務、日間照顧"
+    },
+    {
+      "id": "demo-2-3",
+      "name": "虛構島・栗鹿聽潮照顧站",
+      "category": "給付內長照服務",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "已簽約",
+      "capacity": "暫停接案",
+      "description": "提供午後生活照顧，目前調整人力。",
+      "contact": "（示意）聯絡窗口",
+      "rank": 3,
+      "service": "居家服務、日間照顧"
+    },
+    {
+      "id": "demo-3-0",
+      "name": "虛構島・棉鯨踏月陪伴室",
+      "category": "自費服務",
+      "areas": [
+        "示範市"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "小班利用老照片與音樂安排記憶活動。",
+      "contact": "（示意）聯絡窗口",
+      "service": "社區認知活動",
+      "price": [
+        300,
+        500
+      ],
+      "unit": "每次",
+      "priority": 1
+    },
+    {
+      "id": "demo-3-1",
+      "name": "虛構島・豆星織雲陪伴室",
+      "category": "自費服務",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "尚未建立合作",
+      "capacity": "可接案",
+      "description": "由陪伴員到家中一起整理相簿或做手作。",
+      "contact": "（示意）聯絡窗口",
+      "service": "到宅陪伴活動",
+      "price": [
+        420,
+        650
+      ],
+      "unit": "每次",
+      "priority": 2
+    },
+    {
+      "id": "demo-3-2",
+      "name": "虛構島・柚舟拾光陪伴室",
+      "category": "自費服務",
+      "areas": [
+        "示範縣"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "巡迴人員帶著懷舊物件到家中陪伴。",
+      "contact": "（示意）聯絡窗口",
+      "service": "到宅回憶活動",
+      "price": [
+        350,
+        580
+      ],
+      "unit": "每次",
+      "priority": 1
+    },
+    {
+      "id": "demo-3-3",
+      "name": "虛構島・栗鹿聽潮陪伴室",
+      "category": "自費服務",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "尚未建立合作",
+      "capacity": "暫停接案",
+      "description": "透過摺衣與整理餐具練習日常步驟。",
+      "contact": "（示意）聯絡窗口",
+      "service": "生活陪練",
+      "price": [
+        280,
+        430
+      ],
+      "unit": "每次",
+      "priority": 3
+    },
+    {
+      "id": "demo-4-0",
+      "name": "虛構島・棉鯨踏月喘息小屋",
+      "category": "喘息",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "已簽約",
+      "capacity": "名額已滿",
+      "description": "提供週末短時替手及短住安排。",
+      "contact": "（示意）聯絡窗口",
+      "rank": 1,
+      "service": "居家喘息、機構喘息"
+    },
+    {
+      "id": "demo-4-1",
+      "name": "虛構島・豆星織雲喘息小屋",
+      "category": "喘息",
+      "areas": [
+        "示範市"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "支援平日下午到宅替手與短期留宿。",
+      "contact": "（示意）聯絡窗口",
+      "rank": 2,
+      "service": "居家喘息、機構喘息"
+    },
+    {
+      "id": "demo-4-2",
+      "name": "虛構島・柚舟拾光喘息小屋",
+      "category": "喘息",
+      "areas": [
+        "示範縣"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "按村落預排到宅替手，可銜接短住。",
+      "contact": "（示意）聯絡窗口",
+      "rank": 2,
+      "service": "居家喘息、機構喘息"
+    },
+    {
+      "id": "demo-4-3",
+      "name": "虛構島・栗鹿聽潮喘息小屋",
+      "category": "喘息",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "已簽約",
+      "capacity": "暫停接案",
+      "description": "夜間替手及短住服務正在調整班表。",
+      "contact": "（示意）聯絡窗口",
+      "rank": 3,
+      "service": "居家喘息、機構喘息"
+    },
+    {
+      "id": "demo-5-0",
+      "name": "虛構島・棉鯨踏月食堂",
+      "category": "餐飲",
+      "areas": [
+        "示範市"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "平日午餐配送到門口，可預先選軟質餐。",
+      "contact": "（示意）聯絡窗口",
+      "service": "到宅送餐（每日一餐）",
+      "price": [
+        90,
+        130
+      ],
+      "unit": "每日",
+      "priority": 1
+    },
+    {
+      "id": "demo-5-1",
+      "name": "虛構島・豆星織雲食堂",
+      "category": "餐飲",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "尚未建立合作",
+      "capacity": "可接案",
+      "description": "在鄰里餐桌共進午餐，餐後可參加活動。",
+      "contact": "（示意）聯絡窗口",
+      "service": "社區共餐（每日一餐）",
+      "price": [
+        50,
+        80
+      ],
+      "unit": "每日",
+      "priority": 2
+    },
+    {
+      "id": "demo-5-2",
+      "name": "虛構島・柚舟拾光食堂",
+      "category": "餐飲",
+      "areas": [
+        "示範縣"
+      ],
+      "partnership": "尚未建立合作",
+      "capacity": "可接案",
+      "description": "聚落集中訂餐，巡迴車沿固定路線送午餐到家。",
+      "contact": "（示意）聯絡窗口",
+      "service": "巡迴送餐（每日一餐）",
+      "price": [
+        40,
+        48
+      ],
+      "unit": "每日",
+      "priority": 1
+    },
+    {
+      "id": "demo-5-3",
+      "name": "虛構島・栗鹿聽潮食堂",
+      "category": "餐飲",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "尚未建立合作",
+      "capacity": "暫停接案",
+      "description": "鄰里取餐櫃提供當日午餐，限時領取。",
+      "contact": "（示意）聯絡窗口",
+      "service": "定點取餐（每日一餐）",
+      "price": [
+        60,
+        95
+      ],
+      "unit": "每日",
+      "priority": 3
+    },
+    {
+      "id": "demo-6-0",
+      "name": "虛構島・棉鯨踏月接送隊",
+      "category": "交通",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "已簽約",
+      "capacity": "名額已滿",
+      "description": "有升降設備的車輛，提供預約接送與共乘。",
+      "contact": "（示意）聯絡窗口",
+      "rank": 1,
+      "service": "交通接送、社區接駁"
+    },
+    {
+      "id": "demo-6-1",
+      "name": "虛構島・豆星織雲接送隊",
+      "category": "交通",
+      "areas": [
+        "示範市"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "串接住家與據點，可預約定點或到宅接送。",
+      "contact": "（示意）聯絡窗口",
+      "rank": 2,
+      "service": "交通接送、社區接駁"
+    },
+    {
+      "id": "demo-6-2",
+      "name": "虛構島・柚舟拾光接送隊",
+      "category": "交通",
+      "areas": [
+        "示範縣"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "配合聚落巡迴班次，安排共乘及到宅接送。",
+      "contact": "（示意）聯絡窗口",
+      "rank": 2,
+      "service": "交通接送、社區接駁"
+    },
+    {
+      "id": "demo-6-3",
+      "name": "虛構島・栗鹿聽潮接送隊",
+      "category": "交通",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "已簽約",
+      "capacity": "暫停接案",
+      "description": "提供跨區共乘與個別接送，車輛保養中。",
+      "contact": "（示意）聯絡窗口",
+      "rank": 3,
+      "service": "交通接送、社區接駁"
+    },
+    {
+      "id": "demo-7-0",
+      "name": "虛構島・棉鯨踏月鄰里客廳",
+      "category": "社區據點",
+      "areas": [
+        "示範市"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "每週有讀報和聊天時段，可參加鄰里聚會。",
+      "contact": "（示意）聯絡窗口",
+      "service": "社區陪伴",
+      "price": [
+        200,
+        400
+      ],
+      "unit": "每月",
+      "priority": 1
+    },
+    {
+      "id": "demo-7-1",
+      "name": "虛構島・豆星織雲鄰里客廳",
+      "category": "社區據點",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "已簽約",
+      "capacity": "可接案",
+      "description": "每週固定來電問候，協助維持社交聯繫。",
+      "contact": "（示意）聯絡窗口",
+      "service": "電話關懷",
+      "price": [
+        100,
+        180
+      ],
+      "unit": "每月",
+      "priority": 2
+    },
+    {
+      "id": "demo-7-2",
+      "name": "虛構島・柚舟拾光鄰里客廳",
+      "category": "社區據點",
+      "areas": [
+        "示範縣"
+      ],
+      "partnership": "尚未建立合作",
+      "capacity": "可接案",
+      "description": "每月安排數次巡迴訪視與小型聚會。",
+      "contact": "（示意）聯絡窗口",
+      "service": "巡迴關懷",
+      "price": [
+        150,
+        300
+      ],
+      "unit": "每月",
+      "priority": 1
+    },
+    {
+      "id": "demo-7-3",
+      "name": "虛構島・栗鹿聽潮鄰里客廳",
+      "category": "社區據點",
+      "areas": [
+        "示範市",
+        "示範縣"
+      ],
+      "partnership": "尚未建立合作",
+      "capacity": "暫停接案",
+      "description": "以簡易手作串起鄰里交流，提供材料。",
+      "contact": "（示意）聯絡窗口",
+      "service": "手作聚會",
+      "price": [
+        180,
+        350
+      ],
+      "unit": "每月",
+      "priority": 3
+    }
+  ]
+}

@@ -1,8 +1,26 @@
-export const cases = [
-  {title:'行動不便長者',level:4,needs:['行動協助','居家安全'],home:'居家有障礙',care:'家屬可部分協助',budget:'中'},
-  {title:'失智且照顧者年長',level:5,needs:['日常照顧','記憶與生活支持','喘息'],home:'與家人同住',care:'照顧者年長',budget:'高'},
-  {title:'獨居且預算有限',level:3,needs:['餐飲','交通','社區支持'],home:'獨居',care:'缺乏固定照顧者',budget:'低'}
-]
+export function networkRules(data,officeId){
+  const office=data.offices.find(o=>o.id===officeId)
+  if(!office) throw new Error('找不到示範單位')
+  return data.rules.map(rule=>{
+    const pool=data.resources.filter(r=>r.category===rule.category && r.areas.includes(office.area))
+    const weight=rule.weight+(office.weights[rule.need]||0)
+    if(rule.services){
+      const rotation=pool.filter(r=>r.partnership==='已簽約').sort((a,b)=>a.rank-b.rank)
+      return {...rule,weight,rotation,unit:null,primary:rule.services[0],alternative:rule.services[1],
+        enabled:rule.enabled&&rotation.some(r=>r.capacity==='可接案')}
+    }
+    const providers=pool.filter(r=>r.capacity==='可接案').sort((a,b)=>a.priority-b.priority)
+    const [a,b]=providers
+    if(!b) return {...rule,enabled:false}
+    if(a.unit!==b.unit) throw new Error('同組備選的計價單位不一致')
+    return {...rule,weight,providers,unit:a.unit,primary:a.service,price:a.price,alternative:b.service,other:b.price}
+  })
+}
+
+export function filterNetwork(resources,filters){
+  return resources.filter(r=>Object.entries(filters).every(([key,value])=>
+    !value || (key==='area'?r.areas.includes(value):r[key]===value)))
+}
 
 export function recommend(profile, rules) {
   return rules.filter(r=>r.enabled && profile.needs.includes(r.need)).map(r=>{
@@ -13,15 +31,32 @@ export function recommend(profile, rules) {
     }
     boost(profile.home==='居家有障礙' && r.need==='居家安全','住家有障礙')
     boost(profile.home==='獨居' && r.need==='社區支持','獨居需要定期聯繫')
-    boost(profile.care==='照顧者年長' && r.need==='喘息','照顧者年長')
+    boost(profile.care==='照顧者年長' && r.need==='喘息','照顧者年長，需要固定替手時間')
     boost(profile.care==='缺乏固定照顧者' && r.need==='餐飲','缺乏固定照顧者')
     boost(profile.level>=5 && r.need==='日常照顧','示範需要等級較高')
+    if(profile.care==='家屬可部分協助' && r.need==='行動協助') reasons.push('家屬只能部分協助，先試租再決定')
+    if(profile.home==='獨居' && r.need==='交通') reasons.push('獨居且外出不易，預先安排接送')
     const cheaper=profile.budget==='低' && r.other && r.price && r.other[1]<r.price[0]
-    if(cheaper) reasons.push('預算低，優先列出較低價選項')
-    const options=[[r.primary,r.price],[r.alternative,r.other]]
+    if(profile.budget==='低' && (cheaper || r.price?.[1]<r.other?.[0])) reasons.push('預算低，優先列出較低價選項')
+    const options=[[r.primary,r.price,r.providers?.[0]],[r.alternative,r.other,r.providers?.[1]]]
     if(cheaper) options.reverse()
-    return {need:r.need,score,reasons,unit:r.unit,options}
+    return {rotation:r.rotation,need:r.need,score,reasons,unit:r.unit,options}
   }).sort((a,b)=>b.score-a.score)
+}
+
+export function comparison(profile,data,officeId) {
+  const other=data.offices.find(o=>o.id!==officeId)
+  const current=recommend(profile, networkRules(data,officeId))
+  const alternate=recommend(profile, networkRules(data,other.id))
+  const alternateByNeed=new Map(alternate.map(plan=>[plan.need,plan]))
+  for(const plan of current){
+    const match=alternateByNeed.get(plan.need)
+    if(!match) continue
+    const from=plan.options[0][0], to=match.options[0][0]
+    if(from!==to) return '以'+plan.need+'為例：這裡優先推薦「'+from+'」，換到'+other.name+'則推薦「'+to+'」。'
+  }
+  if(current.length) return '兩個單位推薦的服務類別相同，輪派名單或可用資源依地區而異。'
+  return ''
 }
 
 export function cost(unit,range) {
@@ -70,8 +105,8 @@ export function totals({items}) {
 
 export function familyPlan(state) {
   const services=state.items.filter(item=>!item.removed).map(item=>{
-    const [name,range]=item.options[item.selected]
-    return {need:item.need,name,price:cost(item.unit,range),covered:!item.unit}
+    const [name,range,provider]=item.options[item.selected]
+    return {unconfirmed:provider?.partnership==='尚未建立合作',need:item.need,name,price:cost(item.unit,range),covered:!item.unit}
   })
   const {sums,pending}=totals(state)
   return {services,sums,pending}
