@@ -188,3 +188,46 @@ test('未合作提醒隨調整更新，四種單位不混算',()=>{
   const b=review(recommend({...cases[0],needs:rules.map(r=>r.need)},networkRules(data,'B')))
   assert.deepEqual([...totals(b).sums],[['一次性',[900,1800]],['每次',[350,580]],['每日',[40,48]],['每月',[600,1050]]])
 })
+
+import {demoBatch,previewRows} from '../engine.mjs'
+test('內建九列只有摘要和模擬同意標記，預覽分出六、二、一',()=>{
+  const rows=previewRows(data)
+  assert.equal(rows.length,9)
+  for(const {row} of rows) assert.deepEqual(Object.keys(row).sort(),['age','area','budget','care','consent','home','level','needs','period'])
+  assert.deepEqual(rows.filter(r=>r.status==='通過').map(r=>r.number),[1,4,5,7,8,9])
+  assert.deepEqual(rows.filter(r=>r.status==='欄位錯誤').map(r=>r.number),[2,6])
+  assert.deepEqual(rows.filter(r=>r.status==='缺少同意').map(r=>r.number),[3])
+})
+test('未預覽不能確認，確認只加入通過列，重複確認與撤銷不影響原個案',()=>{
+  const before=structuredClone(data)
+  const batch=demoBatch(data)
+  assert.deepEqual(batch.confirm(),[])
+  batch.load()
+  assert.deepEqual(batch.added,[])
+  const imported=batch.confirm()
+  assert.equal(imported.length,6)
+  assert.ok(imported.every(p=>!('consent' in p)&&!('name' in p)))
+  for(const p of imported){
+    const office=data.offices.find(o=>o.area===p.area)
+    assert.equal(recommend(p,networkRules(data,office.id)).length,p.needs.length)
+  }
+  assert.deepEqual(batch.confirm(),[])
+  assert.equal(batch.undo(),6)
+  assert.equal(batch.undo(),0)
+  assert.equal(batch.added.length,0)
+  assert.deepEqual(data,before)
+  batch.load()
+  assert.equal(batch.confirm().length,6)
+  assert.equal(demoBatch(data).added.length,0)
+})
+test('固定選項、額外欄位與缺少同意檢查，確認時重新驗證',()=>{
+  for(const patch of [{age:''},{area:''},{level:0},{needs:[]},{needs:['其他']},{home:''},{care:''},{budget:''},{period:''},{extra:'x'},{consent:'true'},{consent:undefined}]){
+    const input={...data,sampleRows:[{...data.sampleRows[0],...patch}]}
+    assert.notEqual(previewRows(input)[0].status,'通過')
+  }
+  const input=structuredClone(data)
+  const batch=demoBatch(input)
+  batch.load()
+  input.sampleRows[0].consent=false
+  assert.equal(batch.confirm().length,5)
+})

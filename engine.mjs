@@ -111,3 +111,54 @@ export function familyPlan(state) {
   const {sums,pending}=totals(state)
   return {services,sums,pending}
 }
+
+// Only the bundled demonstration rows reach this in-memory workflow.
+export function previewRows(data) {
+  const fields=['age','area','level','needs','home','care','budget','period','consent']
+  return data.sampleRows.map((row,i)=>{
+    let error=''
+    if(Object.keys(row).some(key=>!fields.includes(key))) error='有範本以外的欄位。'
+    else if(!['65–74 歲','75–84 歲','85 歲以上'].includes(row.age)) error='請使用範本的年齡區間。'
+    else if(!data.offices.some(o=>o.area===row.area)) error='縣市不在示範清單內。'
+    else if(!Number.isInteger(row.level)||row.level<1||row.level>8) error='長照等級只能選第 1 至 8 級。'
+    else if(!Array.isArray(row.needs)||!row.needs.length||!row.needs.every(n=>data.rules.some(r=>r.need===n))) error='需求必須從清單選取至少一項。'
+    else if(!data.cases.some(p=>p.home===row.home)) error='居住環境不在選項內。'
+    else if(!data.cases.some(p=>p.care===row.care)) error='照顧者狀況不在選項內。'
+    else if(!['低','中','高'].includes(row.budget)) error='預算請選低、中或高。'
+    else if(row.period!=='每月') error='預算期間缺漏或不符，這份範例須填「每月」。'
+    const status=row.consent!==true?'缺少同意':error?'欄位錯誤':'通過'
+    const detail=status==='缺少同意'?'未附有效同意證明，整列跳過。':error||'欄位完整，示範同意齊備。'
+    return {number:i+1,row,status,detail}
+  })
+}
+
+export function demoBatch(data){
+  let phase='empty',added=[]
+  return {
+    get phase(){return phase},
+    get added(){return added.slice()},
+    load(){
+      if(phase!=='empty') return []
+      phase='preview'
+      return previewRows(data)
+    },
+    confirm(){
+      if(phase!=='preview') return []
+      added=previewRows(data).filter(x=>x.status==='通過').map(({row,number})=>{
+        const {age,area,level,needs,home,care,budget,period}=row
+        return {age,area,level,needs:[...needs],home,care,budget,period,
+          title:'匯入 '+String(number).padStart(2,'0')+'｜'+needs[0],
+          story:[age,area,'第 '+level+' 級',home,care,period+'預算'+budget,needs.join('、')].join(' · ')}
+      })
+      phase='done'
+      return this.added
+    },
+    undo(){
+      if(phase!=='done') return 0
+      const count=added.length
+      phase='empty'
+      added=[]
+      return count
+    }
+  }
+}
