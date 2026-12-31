@@ -82,3 +82,24 @@ test('八種描述性理由可用，拒絕數字編號',()=>{
   }
   assert.throws(()=>change(sample(),0,'remove','R'+'01'))
 })
+
+import {familyPlan} from '../engine.mjs'
+test('家屬頁僅列採用中服務，排除備選、移除與內部紀錄',()=>{
+  const s=sample()
+  change(s,0,'swap','預算限制')
+  change(s,1,'remove','家屬偏好')
+  const data=familyPlan(s)
+  assert.deepEqual(data.services.map(x=>x.name),['止滑墊購置'])
+  assert.deepEqual([...data.sums],[['一次性',[300,600]]])
+  assert.doesNotMatch(JSON.stringify(data),/家屬偏好|浴室扶手|移位輔具|預算限制|history/)
+  change(s,0,'remove','已自行安排')
+  assert.equal(familyPlan(s).services.length,0)
+})
+test('家屬頁區分給付、待確認與已知費用',()=>{
+  const s=sample(1)
+  change(s,s.items.findIndex(i=>i.unit),'swap','服務區域不符')
+  const data=familyPlan(s)
+  assert.equal(data.services.filter(i=>i.covered).length,2)
+  assert.deepEqual(data.pending,['到宅陪伴活動（每次）'])
+  assert.equal(data.sums.size,0)
+})

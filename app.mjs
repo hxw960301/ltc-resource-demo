@@ -1,4 +1,4 @@
-import {cases,recommend,cost,reasons,review,change,totals} from './engine.mjs'
+import {cases,recommend,cost,reasons,review,change,totals,familyPlan} from './engine.mjs'
 const form=document.querySelector('form'), output=document.querySelector('#result')
 function element(parent,tag,text='') {
   const node=document.createElement(tag)
@@ -37,6 +37,60 @@ async function start(){
   reason.onchange=()=>confirmButton.disabled=!reason.value
   dialog.querySelector('#cancel').onclick=()=>dialog.close()
   let state
+  const family=document.querySelector('#family')
+  const workspace=document.querySelector('main')
+  const footer=document.querySelector('footer')
+  const printButton=document.querySelector('#print')
+  printButton.onclick=()=>window.print()
+  function closeFamily(){
+    family.hidden=true
+    workspace.hidden=footer.hidden=false
+    document.querySelector('#openFamily').focus()
+    document.querySelector('#result').scrollIntoView()
+  }
+  document.querySelector('#back').onclick=closeFamily
+  document.addEventListener('keydown',event=>{
+    if(!family.hidden && event.key==='Escape') closeFamily()
+  })
+  function showFamily(){
+    const {services,sums,pending}=familyPlan(state)
+    if(!services.length) return
+    const sheet=document.querySelector('#sheet')
+    sheet.replaceChildren()
+    const head=element(sheet,'div')
+    head.className='row'
+    element(head,'b','長照資源整合平台　／　v0.4')
+    element(head,'time',new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit'}))
+    element(sheet,'h1','家屬說明頁')
+    element(sheet,'p','以下是為您的家人整理的 '+services.length+' 項服務建議。請與個管師確認服務時間、實際費用及可用名額。')
+    const list=element(sheet,'div')
+    list.className='services'
+    for(const service of services){
+      const line=element(list,'div')
+      element(line,'span',service.need)
+      element(line,'strong',service.name)
+      element(line,'span',service.price)
+    }
+    const bill=element(sheet,'div')
+    bill.className='bill'
+    element(bill,'h2','預估自費小計')
+    for(const [unit,range] of sums){
+      const line=element(bill,'div')
+      line.className='row'
+      element(line,'span',unit)
+      element(line,'strong','NT$ '+range.join('–'))
+    }
+    if(!sums.size) element(bill,'p','目前沒有已知的自費金額。')
+    for(const name of pending) element(bill,'p',name+'：費用待確認，未計入小計。')
+    element(bill,'p','每項以一個計價單位估算。不同單位分開列示，實際支出依使用次數或天數而定。')
+    if(services.some(s=>s.covered))
+      element(sheet,'p','給付內服務未列入自費小計。實際額度以照管核定為準，服務單位依輪派與名額安排。')
+    element(sheet,'p','虛構示意資料，僅供展示。此頁僅供參考，不能作為給付核定或服務預約證明。').className='notice'
+    workspace.hidden=footer.hidden=true
+    family.hidden=false
+    sheet.focus({preventScroll:true})
+    window.scrollTo(0,0)
+  }
   function request(index,action){
     const item=state.items[index]
     const from=item.options[item.selected][0]
@@ -111,6 +165,11 @@ async function start(){
     if(!sums.size) element(summary,'p','目前無已知自費金額')
     for(const name of pending) element(summary,'p',name+'：待確認')
     element(summary,'small','每項以一單位示意。給付內服務與待確認金額不列入小計。')
+    if(active){
+      const open=element(side,'button','開啟家屬說明頁')
+      open.id='openFamily'
+      open.onclick=showFamily
+    }else element(side,'p','目前沒有採用的服務。請重新選擇個案或調整需求。')
     const log=element(side,'div')
     log.className='history'
     element(log,'h3','修改紀錄 · '+state.history.length+' 筆')

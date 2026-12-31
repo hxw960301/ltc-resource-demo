@@ -64,5 +64,15 @@ export function totals({items}) {
     const [min,max]=sums.get(item.unit)??[0,0]
     sums.set(item.unit,[min+range[0],max+range[1]])
   }
-  return {sums,pending}
+  const order=['一次性','每次','每日','每月']
+  return {sums:new Map(order.filter(unit=>sums.has(unit)).map(unit=>[unit,sums.get(unit)])),pending}
+}
+
+export function familyPlan(state) {
+  const services=state.items.filter(item=>!item.removed).map(item=>{
+    const [name,range]=item.options[item.selected]
+    return {need:item.need,name,price:cost(item.unit,range),covered:!item.unit}
+  })
+  const {sums,pending}=totals(state)
+  return {services,sums,pending}
 }
