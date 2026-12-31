@@ -120,8 +120,18 @@ function hasBlocked(value,entries=blocked){
   }
   return false
 }
+const regions=['臺北市','南投縣']
+test('縣市只出現在指定欄位，匯入與資源使用相同地區',()=>{
+  assert.deepEqual(data.offices.map(o=>o.area),regions)
+  assert.deepEqual([...new Set(data.sampleRows.map(row=>row.area))].sort(),[...regions].sort())
+  for(const area of regions){
+    const rows=filterNetwork(data.resources,{area})
+    assert.ok(rows.length && rows.length<data.resources.length)
+    assert.ok(rows.every(r=>r.areas.includes(area)))
+  }
+})
 test('虛構命名、黑名單與聯絡資料防漏',()=>{
-  assert.ok(data.notice.startsWith('全部為虛構'))
+  assert.ok(data.notice.startsWith('除縣市名稱外，全部為虛構'))
   assert.equal(new Set(data.resources.map(r=>r.name)).size,32)
   assert.ok(blocked.length>=60)
   assert.ok(hasBlocked('虛構島・示 範坊',[[2,createHash('sha256').update('示範').digest('hex')]]))
@@ -130,7 +140,12 @@ test('虛構命名、黑名單與聯絡資料防漏',()=>{
     assert.equal(r.contact,'（示意）聯絡窗口')
   }
   const raw=JSON.stringify(data)
-  assert.equal(hasBlocked(raw),false)
+  const screened=structuredClone(data)
+  for(const item of [...screened.offices,...screened.sampleRows]) delete item.area
+  for(const resource of screened.resources) delete resource.areas
+  const otherFields=JSON.stringify(screened)
+  assert.equal(hasBlocked(otherFields),false)
+  for(const region of regions) assert.ok(!otherFields.includes(region))
   assert.doesNotMatch(raw,/https?:|www\.|@|\d{5}|\d+號|路\d|街\d|醫院|政府|股份有限公司|統編/)
 })
 test('八類各四筆，必填欄位、名額、區域與給付限制',()=>{
@@ -140,7 +155,7 @@ test('八類各四筆，必填欄位、名額、區域與給付限制',()=>{
   for(const category of cats)assert.equal(filterNetwork(data.resources,{category}).length,4)
   for(const r of data.resources){
     for(const key of ['id','name','category','description','service','contact'])assert.ok(r[key]?.trim())
-    assert.ok(r.areas.length && r.areas.every(a=>['示範市','示範縣'].includes(a)))
+    assert.ok(r.areas.length && r.areas.every(a=>regions.includes(a)))
     assert.ok(['已簽約','尚未建立合作'].includes(r.partnership))
     assert.ok(['可接案','名額已滿','暫停接案'].includes(r.capacity))
     if(['給付內長照服務','交通','喘息'].includes(r.category)){

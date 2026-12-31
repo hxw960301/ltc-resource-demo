@@ -202,7 +202,7 @@ body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!im
 </style>
 </head>
 <body>
-<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">展示版 v0.6</span></div></header>
+<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">展示版 v0.6.1</span></div></header>
 <main class="wrap" id="home">
 <div class="hero">
 <div><div class="eyebrow">社區照顧　／　互動展示版</div>
@@ -231,7 +231,7 @@ body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!im
 </ol></section>
 <section id="import" aria-labelledby="import-title">
 <div class="row"><h2 id="import-title" tabindex="-1">評估摘要匯入示範</h2><span class="tag">此為模擬</span></div>
-<p>一次建立多位示範個案。只能載入內建的虛構範例，不接受上傳。重新整理即清除本次批次。</p>
+<p>一次建立多位示範個案。除縣市名稱外，範例資料皆為虛構。只能載入內建範例，不接受上傳。重新整理即清除本次批次。</p>
 <div class="batch-box">
   <div class="batch-head">
     <div><b id="phase">步驟 1 / 3　載入範例</b>
@@ -258,7 +258,7 @@ body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!im
 <section aria-labelledby="try">
 <h2 id="try" tabindex="-1">選擇示範個案</h2>
 <p>切換單位或個案、調整評估或重新整理，都會重建方案並清除本次修改紀錄。</p>
-<div class="office"><label>示範單位（模擬）<select id="office" autocomplete="off"></select></label>
+<div class="office"><label>示範單位（地名真實，服務模擬）<select id="office" autocomplete="off"></select></label>
 <div aria-live="polite"><strong id="availability"></strong><p id="difference"></p></div></div>
 <a id="batch-link" href="#import" hidden>返回匯入結果與撤銷此批次 ↑</a>
 <form autocomplete="off"></form>
@@ -269,15 +269,15 @@ body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!im
 </main>
 <div id="network" class="wrap" role="main" hidden>
 <button id="return">← 返回示範</button>
-<div class="eyebrow">示範市 ＋ 示範縣　／　8 類資源</div>
+<div class="eyebrow">兩個縣市　／　8 類資源</div>
 <h1 id="network-title" tabindex="-1">資源網絡</h1>
-<p>全部為虛構示意資料，價格不代表真實行情。未合作資源的名額一律顯示「待確認」，須由個管師人工確認。</p>
+<p>縣市名稱為真實地名。機構、服務範圍、合作關係與名額皆為虛構，價格不代表真實行情。未合作資源的名額一律顯示「待確認」，須由個管師人工確認。</p>
 <p>給付內按地區與類別輪派，略過額滿或暫停的單位。實際額度以照管核定為準。</p>
 <form id="filters" autocomplete="off" aria-label="篩選資源">
 <label>服務類別<select name="category"><option value="">全部類別</option></select></label>
 <label>合作狀態<select name="partnership"><option value="">不限合作</option><option>已簽約</option><option>尚未建立合作</option></select></label>
 <label>名額狀態<select name="capacity"><option value="">不限名額</option><option>可接案</option><option>待確認</option><option>名額已滿</option><option>暫停接案</option></select></label>
-<label>服務範圍<select name="area"><option value="">全部地區</option><option>示範市</option><option>示範縣</option></select></label>
+<label>服務範圍<select name="area"><option value="">全部地區</option></select></label>
 <button id="clear" type="button">清除篩選</button>
 </form>
 <h2 id="count" role="status"></h2>
@@ -292,5 +292,5 @@ body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!im
 <label>調整理由（必選）<select autofocus><option value="">請選擇理由</option></select></label>
 <div class="actions"><button id="cancel">取消</button><button id="apply" disabled>確認</button></div>
 </dialog>
-<footer class="wrap"><div class="about"><h2>關於本專案</h2><p>這是只使用虛構資料的靜態互動展示版。選擇與試算都在瀏覽器內完成，重新整理後即清除。</p><p>完整系統支援多角色權限、資料庫、個資加密、稽核與轉介。由於尚未完成獨立資安審查，完整系統維持私有，未在此公開。</p></div><span>v0.6　更新於 <time datetime="2027-01-01">2027/01/01</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
+<footer class="wrap"><div class="about"><h2>關於本專案</h2><p>展示版使用真實縣市名稱，個案與服務資料皆為虛構。選擇與試算都在瀏覽器內完成，重新整理後即清除。</p><p>完整系統支援多角色權限、資料庫、個資加密、稽核與轉介。由於尚未完成獨立資安審查，完整系統維持私有，未在此公開。</p></div><span>v0.6.1　更新於 <time datetime="2027-01-01">2027/01/01</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
 </body></html>

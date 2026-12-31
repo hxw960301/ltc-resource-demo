@@ -17,6 +17,7 @@ async function start(){
   const count=document.querySelector('#count')
   const grid=document.querySelector('#cards')
   const notice='實際額度以照管核定為準'
+  for(const o of offices) filters.elements.area.add(new Option(o.area,o.area))
   const categorySelect=filters.elements.category
   for(const category of new Set(resources.map(r=>r.category))) categorySelect.add(new Option(category,category))
   function badge(parent,label,kind=''){
@@ -147,7 +148,7 @@ async function start(){
     sheet.replaceChildren()
     const head=element(sheet,'div')
     head.className='row'
-    element(head,'b','長照資源整合平台　／　v0.6')
+    element(head,'b','長照資源整合平台　／　v0.6.1')
     element(head,'time',new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit'}))
     element(sheet,'h1','家屬說明頁')
     element(sheet,'p','以下是為您的家人整理的 '+services.length+' 項服務建議。請與個管師確認服務時間、實際費用及可用名額。')
@@ -175,7 +176,7 @@ async function start(){
       element(sheet,'p','給付內服務未列入自費小計。實際額度以照管核定為準，服務單位依輪派與名額安排。')
     element(bill,'p','價格為虛構示意區間，不代表真實行情。')
     if(services.some(s=>s.unconfirmed)) element(sheet,'p','部分服務尚未建立合作，請由個管師人工確認後再安排。')
-    element(sheet,'p','虛構示意資料，僅供展示。此頁僅供參考，不能作為給付核定或服務預約證明。').className='notice'
+    element(sheet,'p','虛構示意資料，僅供展示。縣市名稱為真實地名，服務範圍為模擬。此頁僅供參考，不能作為給付核定或服務預約證明。').className='notice'
     workspace.hidden=footer.hidden=true
     family.hidden=false
     sheet.focus({preventScroll:true})
