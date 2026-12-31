@@ -1,4 +1,4 @@
-import {displayedCapacity,comparison,networkRules,filterNetwork,recommend,cost,reasons,review,change,totals,familyPlan} from './engine.mjs'
+import {officeDescription,billingLabels,billingLabel,displayedCapacity,comparison,networkRules,filterNetwork,recommend,cost,reasons,review,change,totals,familyPlan} from './engine.mjs'
 const form=document.querySelector('form'), output=document.querySelector('#result')
 function element(parent,tag,text='') {
   const node=document.createElement(tag)
@@ -45,7 +45,7 @@ async function start(){
       status(card,r)
       element(card,'h3',r.service)
       element(card,'p',r.description)
-      element(card,'strong',r.rank?'給付內｜'+notice:cost(r.unit,r.price)).className='quote'
+      element(card,'strong',r.rank?'給付內｜'+notice:cost(billingLabel(r.unit,r),r.price)).className='quote'
     }
   }
   filters.onchange=renderNetwork
@@ -89,9 +89,10 @@ async function start(){
     if(provider.partnership==='尚未建立合作')
       element(box,'p','須由個管師人工確認合作意願與名額，尚未完成轉介。').className='caution'
   }
-  function officeText(){
+  function officeText(needs){
+    description=officeDescription(office,needs)
     const current=resources.filter(r=>r.areas.includes(office.area))
-    document.querySelector('#difference').textContent=office.name+'（模擬）｜'+office.note
+    document.querySelector('#difference').textContent=office.name+'（模擬）｜'+description
     document.querySelector('#availability').textContent=office.area+' · '+current.length+' 筆資源，其中 '+current.filter(r=>displayedCapacity(r)==='可接案').length+' 筆可接案'
   }
   const picker=element(form,'div')
@@ -124,7 +125,7 @@ async function start(){
   for(const label of reasons) reason.add(new Option(label,label))
   reason.onchange=()=>confirmButton.disabled=!reason.value
   dialog.querySelector('#cancel').onclick=()=>dialog.close()
-  let state,contrast
+  let state,contrast,description
   const family=document.querySelector('#family')
   const workspace=document.querySelector('main')
   const footer=document.querySelector('footer')
@@ -140,6 +141,17 @@ async function start(){
   document.addEventListener('keydown',event=>{
     if(!family.hidden && event.key==='Escape') closeFamily()
   })
+  function showCosts(container,sums,pending){
+    for(const label of billingLabels){
+      const line=element(container,'div')
+      line.className='row'
+      element(line,'span',label)
+      const range=sums.get(label)
+      element(line,'strong',range?'NT$ '+range.join('–'):'—')
+    }
+    if(pending.length) element(container,'p','待確認，未計入：'+pending.join('、')).className='pending'
+    if(!sums.size && !pending.length) element(container,'p','目前無已知自費金額。')
+  }
   function showFamily(){
     const {services,sums,pending,alternatives}=familyPlan(state)
     if(!services.length) return
@@ -147,7 +159,7 @@ async function start(){
     sheet.replaceChildren()
     const head=element(sheet,'div')
     head.className='row'
-    element(head,'b','長照資源整合平台　／　v0.5.1')
+    element(head,'b','長照資源整合平台　／　v0.5.2')
     element(head,'time',new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit'}))
     element(sheet,'h1','家屬說明頁')
     const details=element(sheet,'div')
@@ -166,14 +178,7 @@ async function start(){
     const bill=element(sheet,'div')
     bill.className='bill'
     element(bill,'h2','預估自費小計')
-    for(const [unit,range] of sums){
-      const line=element(bill,'div')
-      line.className='row'
-      element(line,'span',unit)
-      element(line,'strong','NT$ '+range.join('–'))
-    }
-    if(!sums.size) element(bill,'p','目前沒有已知的自費金額。')
-    for(const name of pending) element(bill,'p',name+'：費用待確認，未計入小計。')
+    showCosts(bill,sums,pending)
     element(bill,'p','每項以一個計價單位估算。不同單位分開列示，實際支出依使用次數或天數而定。')
     if(services.some(s=>s.covered))
       element(sheet,'p','給付內服務未列入自費小計。實際額度以照管核定為準，服務單位依輪派與名額安排。')
@@ -225,7 +230,7 @@ async function start(){
       difference.className='compare'
       element(difference,'b','同一份評估，兩種安排 · 模擬')
       element(difference,'p',contrast)
-      element(difference,'small',office.name+'｜'+office.note)
+      element(difference,'small',office.name+'｜'+description)
     }
     element(output,'p','所有價格皆為示意區間，不代表真實行情。')
     if(!state.items.length) return element(output,'p','請勾選至少一項主要需求。')
@@ -250,9 +255,9 @@ async function start(){
         element(card,'p','移除理由：'+entry.code)
         return
       }
-      element(card,'strong',cost(item.unit,range))
+      element(card,'strong',cost(billingLabel(item.unit,provider),range))
       if(provider) providerLine(card,provider)
-      element(card,'p',(item.selected?'原方案':'備選')+'｜'+alt+' · '+cost(item.unit,price))
+      element(card,'p',(item.selected?'原方案':'備選')+'｜'+alt+' · '+cost(billingLabel(item.unit,backup),price))
       if(backup) providerLine(card,backup)
       element(card,'p','原推薦原因｜'+item.reasons.join('、'))
       if(!item.unit){
@@ -279,15 +284,8 @@ async function start(){
     summary.setAttribute('role','status')
     element(summary,'h3','預估自費小計')
     const {sums,pending}=totals(state)
-    for(const [unit,range] of sums){
-      const line=element(summary,'div')
-      line.className='row'
-      element(line,'span',unit)
-      element(line,'strong','NT$ '+range.join('–'))
-    }
-    if(!sums.size) element(summary,'p','目前無已知自費金額')
-    for(const name of pending) element(summary,'p',name+'：待確認')
-    element(summary,'small','每項以一單位示意。給付內服務與待確認金額不列入小計。')
+    showCosts(summary,sums,pending)
+    element(summary,'small','每項以一單位示意。「—」表示沒有可計入金額。給付內服務不計入。')
     if(active){
       const open=element(side,'button','開啟家屬說明頁')
       open.id='openFamily'
@@ -306,7 +304,7 @@ async function start(){
   function update(){
     const fieldsData=new FormData(form)
     const profile={...Object.fromEntries(fieldsData),needs:fieldsData.getAll('needs')}
-    officeText()
+    officeText(profile.needs)
     story.replaceChildren()
     element(story,'b',chosen.title+' · 虛構故事')
     element(story,'p',chosen.story)

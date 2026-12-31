@@ -34,7 +34,8 @@ test('空白與非清單理由不得改動方案',()=>{
 test('替換和換回都記錄異動',()=>{
   const s=sample()
   change(s,0,'swap','預算限制')
-  assert.deepEqual(totals(s).sums.get('一次性'),[300,600])
+  assert.ok(!totals(s).sums.has('一次性'))
+  assert.deepEqual(totals(s).pending,['止滑墊購置（一次性）'])
   change(s,0,'swap','家屬偏好')
   assert.deepEqual(totals(s),totals(sample()))
   assert.deepEqual(s.history.map(e=>e.after),['止滑墊購置','浴室扶手安裝'])
@@ -56,7 +57,7 @@ test('給付內不計費，未知價格列為待確認',()=>{
   s.items.find(i=>i.unit).options[1][1]=null // 未報價的邊界測試
   assert.equal(totals(s).sums.size,1)
   change(s,s.items.findIndex(r=>r.unit),'swap','照顧安排無法配合')
-  assert.deepEqual(totals(s),{sums:new Map(),pending:['到宅陪伴活動（每次）']})
+  assert.deepEqual(totals(s),{sums:new Map(),pending:['到宅陪伴活動（每次到府）']})
 })
 test('重新產生不保留先前紀錄',()=>{
   const s=sample()
@@ -70,9 +71,10 @@ test('四種計價單位，購置與安裝採一次性，供餐採每日',()=>{
   const s=sample()
   assert.equal(s.items[0].unit,'一次性')
   change(s,0,'swap','家屬偏好')
-  assert.deepEqual(totals(s).sums.get('一次性'),[300,600])
+  assert.ok(!totals(s).sums.has('一次性'))
+  assert.deepEqual(totals(s).pending,['止滑墊購置（一次性）'])
   assert.equal(totals(s).sums.has('每次'),false)
-  assert.deepEqual(totals(sample(2)).sums.get('每日'),[50,80])
+  assert.deepEqual(totals(sample(2)).pending,['社區共餐（每日一餐）（每日）'])
 })
 test('八種描述性理由可用，拒絕數字編號',()=>{
   const allowed=['預算限制','家屬偏好','服務量能不足','服務區域不符','不符合實際需求','安全或使用條件不適合','照顧安排無法配合','已自行安排']
@@ -86,14 +88,15 @@ test('八種描述性理由可用，拒絕數字編號',()=>{
   assert.throws(()=>change(sample(),0,'remove','R'+'01'))
 })
 
-import {familyPlan} from '../engine.mjs'
+import {familyPlan,officeDescription,billingLabels} from '../engine.mjs'
 test('家屬頁主清單只列採用服務，備選獨立，排除移除項目與內部紀錄',()=>{
   const s=sample()
   change(s,0,'swap','預算限制')
   change(s,1,'remove','家屬偏好')
   const data=familyPlan(s)
   assert.deepEqual(data.services.map(x=>x.name),['止滑墊購置'])
-  assert.deepEqual([...data.sums],[['一次性',[300,600]]])
+  assert.equal(data.sums.size,0)
+  assert.deepEqual(data.pending,['止滑墊購置（一次性）'])
   assert.match(data.alternatives[0].name,/浴室扶手/)
   assert.doesNotMatch(JSON.stringify(data),/家屬偏好|移位輔具|預算限制|history/)
   change(s,0,'remove','已自行安排')
@@ -105,7 +108,7 @@ test('家屬頁區分給付、待確認與已知費用',()=>{
   change(s,s.items.findIndex(i=>i.unit),'swap','服務區域不符')
   const data=familyPlan(s)
   assert.equal(data.services.filter(i=>i.covered).length,2)
-  assert.deepEqual(data.pending,['到宅陪伴活動（每次）'])
+  assert.deepEqual(data.pending,['到宅陪伴活動（每次到府）'])
   assert.equal(data.sums.size,0)
 })
 
@@ -121,13 +124,33 @@ function hasBlocked(value,entries=blocked){
   }
   return false
 }
+const allowedNames=[
+  ['輔具','輔具坊','棉鯨踏月 豆星織雲 柚舟拾光 栗鹿聽潮'],
+  ['居家改造','安居工坊','苔熊築夢 梨貓裁風 橙燕疊石 蕨兔敲星'],
+  ['給付內長照服務','照顧站','杏鷺拂曉 松狐抱雪 麥鴞留燈 竹鯉映月'],
+  ['自費服務','陪伴室','茶鼠捲霞 藍鵲縫夢 梅雀尋音 桃駝畫雨'],
+  ['喘息','喘息小屋','椰鹿枕潮 桐鴨泊雲 榕鯨眠沙 櫻獺採露'],
+  ['餐飲','食堂','菇羊煮星 瓜鼴揉月 芋狸盛霧 粟豚蒸霞'],
+  ['交通','接送隊','杉鷗乘風 蓮馬渡光 棗鶴穿雲 蘭鯊逐日'],
+  ['社區據點','鄰里客廳','柳貘拼虹 薯鵝搖鈴 桂蝶寫詩 楓蛙奏雨']
+]
+function validName(r){
+  const group=allowedNames.find(([category])=>category===r.category)
+  return !!group && group[2].split(' ').some(core=>r.name==='虛構島・'+core+group[1]) && !hasBlocked(r.name)
+}
+test('核心名跨類別不可重用，錯誤類別與未列名資源拒絕',()=>{
+  const cores=allowedNames.flatMap(([,suffix,names])=>names.split(' '))
+  assert.equal(new Set(cores).size,32)
+  assert.ok(!validName({category:'餐飲',name:'虛構島・棉鯨踏月食堂'}))
+  assert.ok(!validName({category:'餐飲',name:'虛構島・未知食堂'}))
+})
 test('虛構命名、黑名單與聯絡資料防漏',()=>{
   assert.ok(data.notice.startsWith('全部為虛構'))
   assert.equal(new Set(data.resources.map(r=>r.name)).size,32)
   assert.ok(blocked.length>=60)
   assert.ok(hasBlocked('虛構島・示 範坊',[[2,createHash('sha256').update('示範').digest('hex')]]))
   for(const r of data.resources){
-    assert.match(r.name,/^虛構島・(棉鯨踏月|豆星織雲|柚舟拾光|栗鹿聽潮)(輔具坊|安居工坊|照顧站|陪伴室|喘息小屋|食堂|接送隊|鄰里客廳)$/)
+    assert.ok(validName(r),r.name)
     assert.equal(r.contact,'（示意）聯絡窗口')
   }
   const raw=JSON.stringify(data)
@@ -187,7 +210,7 @@ test('未合作提醒隨調整更新，四種單位不混算',()=>{
   change(s,0,'swap','家屬偏好')
   assert.equal(familyPlan(s).services[0].unconfirmed,true)
   const b=review(recommend({...cases[0],needs:rules.map(r=>r.need)},networkRules(data,'B')))
-  assert.deepEqual([...totals(b).sums],[['一次性',[900,1800]],['每次',[350,580]],['每日',[40,48]],['每月',[600,1050]]])
+  assert.deepEqual([...totals(b).sums],[['一次性',[900,1800]],['每次到府',[350,580]]])
 })
 
 test('未合作資源名額一律待確認，不得計入可接案或其他已知狀態',()=>{
@@ -218,4 +241,29 @@ test('兩單位各自的備選不計費，換案及移除同步更新',()=>{
       assert.ok(!familyPlan(s).alternatives.some(a=>a.need===before.services[0].need))
     }
   }
+})
+
+test('單位補充說明只出現在對應需求',()=>{
+  for(const office of data.offices){
+    assert.equal(officeDescription(office,[]),office.note)
+    for(const [need,text] of Object.entries(office.details)){
+      assert.equal(officeDescription(office,[need]),office.note+text)
+    }
+  }
+})
+test('每次與每次到府分列，缺報價與未合作都不進小計',()=>{
+  assert.deepEqual(billingLabels,['一次性','每日','每月','每次','每次到府'])
+  const a=sample(1).items.find(i=>i.unit)
+  const b=review(recommend(cases[1],networkRules(data,'B'))).items.find(i=>i.unit)
+  const s={items:[a,b]}
+  assert.deepEqual([...totals(s).sums],[['每次',[300,500]],['每次到府',[350,580]]])
+  a.options[0][1]=null
+  b.selected=1
+  assert.equal(totals(s).sums.size,0)
+  assert.deepEqual(totals(s).pending,['社區認知活動（每次）','到宅陪伴活動（每次到府）'])
+})
+test('自費依順位與低預算條件，合作狀態不強制置頂',()=>{
+  const meal=budget=>recommend({...cases[2],budget},rules).find(p=>p.need==='餐飲').options[0][2]
+  assert.equal(meal('中').partnership,'已簽約')
+  assert.equal(meal('低').partnership,'尚未建立合作')
 })
