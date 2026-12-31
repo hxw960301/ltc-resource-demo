@@ -32,10 +32,21 @@ footer{border-top:1px solid #cfdad2;padding:14px 0 24px;font-size:.86rem;color:#
 a{display:inline-flex;align-items:center;min-height:44px;color:#126357;text-underline-offset:4px;font-weight:bold}
 @media(max-width:880px){ol{grid-template-columns:1fr 1fr}.hero{grid-template-columns:3fr 2fr;gap:14px;padding:38px 0}.intro{font-size:1rem}}
 @media(max-width:660px){.hero{display:block;position:relative;padding:34px 0 24px}svg{width:78px;position:absolute;top:7px;right:0}h1{margin:15px 0 12px}section{margin:24px 0}ol{grid-template-columns:1fr;gap:9px}li{padding:13px 15px;display:grid;grid-template-columns:32px 1fr;align-items:baseline}h3{margin:0}li p{grid-column:2}aside{padding:12px 14px}footer{font-size:.8rem}header .wrap{font-size:.82rem}}
+
+form,article{border:1px solid #c7d9cf;background:white;border-radius:14px;padding:16px;margin:14px 0}
+.picker,.fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.fields{margin:20px 0}
+button,select{font:inherit;min-height:48px;border-radius:9px;border:1px solid #25786b;color:#12453c;background:white;padding:6px 10px;cursor:pointer;width:100%}
+button[aria-pressed=true]{background:#145b4e;color:white}
+fieldset{border:0;min-width:0;padding:0;margin:0}
+fieldset label{display:inline-flex;align-items:center;min-height:46px;padding-right:16px;cursor:pointer}
+input{accent-color:#145b4e;width:20px;height:20px;margin-right:8px}
+article p{margin-top:5px}
+ol{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
 </style>
 </head>
 <body>
-<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">建置中 v0.1</span></div></header>
+<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">建置中 v0.2</span></div></header>
 <main class="wrap">
 <div class="hero">
 <div><div class="eyebrow">社區照顧　／　互動展示版</div>
@@ -55,13 +66,18 @@ a{display:inline-flex;align-items:center;min-height:44px;color:#126357;text-unde
 <path d="M67 135V196M321 151V205"/></g></svg>
 </div>
 <aside>輔助個管師找資源，不取代照管評估與給付核定。</aside>
+<section aria-labelledby="try">
+<h2 id="try">選擇示範個案</h2>
+<p>選取一個情境後，可調整任一欄位。推薦會即時更新，重新整理即清除。</p>
+<form autocomplete="off"></form>
+<div id="result" aria-live="polite">載入虛構資料中…</div>
+</section>
+<script type="module" src="./app.mjs"></script>
 <section aria-labelledby="next"><div class="row"><h2 id="next">功能預告</h2><span>以下功能建置中</span></div>
 <ol>
-<li><b>01</b><h3>示範個案</h3><p>從三種虛構情境認識不同的照顧需求。</p></li>
-<li><b>02</b><h3>規則產生套餐</h3><p>依需求列出主方案、備選服務與預估自費。</p></li>
 <li><b>03</b><h3>審核調整</h3><p>由個管師調整服務，記下原因並重算費用。</p></li>
 <li><b>04</b><h3>家屬說明頁</h3><p>把討論後的方案整理成可列印的說明單。</p></li>
 </ol></section>
 </main>
-<footer class="wrap"><span>v0.1　更新於 <time datetime="2026-12-31">2026/12/31</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
+<footer class="wrap"><span>v0.2　更新於 <time datetime="2026-12-31">2026/12/31</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
 </body></html>

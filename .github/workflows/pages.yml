@@ -22,10 +22,11 @@ jobs:
           persist-credentials: false
       - name: Check and stage site
         run: |
+          node --test tests/rules.test.mjs
           test -s index.html
           grep -q '虛構示意資料，僅供展示' index.html
           mkdir public
-          cp index.html public/
+          cp index.html engine.mjs app.mjs rules.json public/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public

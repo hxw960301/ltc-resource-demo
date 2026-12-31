@@ -1,0 +1,114 @@
+[
+  {
+    "need": "行動協助",
+    "enabled": true,
+    "weight": 80,
+    "primary": "移位輔具租借",
+    "alternative": "助行器租借",
+    "unit": "月",
+    "price": [
+      500,
+      900
+    ],
+    "other": [
+      250,
+      400
+    ],
+    "reason": "減少起身與移動時的負擔"
+  },
+  {
+    "need": "居家安全",
+    "enabled": true,
+    "weight": 76,
+    "primary": "浴室扶手安裝",
+    "alternative": "止滑墊購置",
+    "unit": "次",
+    "price": [
+      1200,
+      2600
+    ],
+    "other": [
+      300,
+      600
+    ],
+    "reason": "改善居家動線中的障礙"
+  },
+  {
+    "need": "日常照顧",
+    "enabled": true,
+    "weight": 72,
+    "primary": "居家服務",
+    "alternative": "日間照顧",
+    "unit": null,
+    "price": null,
+    "other": null,
+    "reason": "補足日常生活協助"
+  },
+  {
+    "need": "記憶與生活支持",
+    "enabled": true,
+    "weight": 68,
+    "primary": "社區認知活動",
+    "alternative": "到宅陪伴活動",
+    "unit": "次",
+    "price": [
+      300,
+      500
+    ],
+    "other": null,
+    "reason": "安排固定的生活與社交活動"
+  },
+  {
+    "need": "喘息",
+    "enabled": true,
+    "weight": 64,
+    "primary": "居家喘息",
+    "alternative": "機構喘息",
+    "unit": null,
+    "price": null,
+    "other": null,
+    "reason": "讓主要照顧者有休息時間"
+  },
+  {
+    "need": "餐飲",
+    "enabled": true,
+    "weight": 60,
+    "primary": "到宅送餐",
+    "alternative": "社區共餐",
+    "unit": "餐",
+    "price": [
+      90,
+      130
+    ],
+    "other": [
+      50,
+      80
+    ],
+    "reason": "提供穩定的餐食來源"
+  },
+  {
+    "need": "交通",
+    "enabled": true,
+    "weight": 56,
+    "primary": "交通接送",
+    "alternative": "社區接駁",
+    "unit": null,
+    "price": null,
+    "other": null,
+    "reason": "協助安排外出交通"
+  },
+  {
+    "need": "社區支持",
+    "enabled": true,
+    "weight": 52,
+    "primary": "社區陪伴",
+    "alternative": "電話關懷",
+    "unit": "月",
+    "price": [
+      200,
+      400
+    ],
+    "other": null,
+    "reason": "定期與社區保持聯繫"
+  }
+]
