@@ -43,15 +43,33 @@ fieldset label{display:inline-flex;align-items:center;min-height:46px;padding-ri
 input{accent-color:#145b4e;width:20px;height:20px;margin-right:8px}
 article p{margin-top:5px}
 ol{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+
+html{scroll-padding-top:80px}
+.primary{background:#106153;color:white;text-decoration:none;border-radius:10px;min-height:52px;padding:0 24px;margin-top:20px;gap:24px}
+.primary:hover{background:#103e37}
+:focus-visible{outline:3px solid #a94a16;outline-offset:4px}
+.guide{grid-template-columns:repeat(3,1fr)}
+.guide li{display:block;padding:17px 20px}
+.guide h3{margin:0;line-height:1.5}
+.guide b{display:flex;justify-content:space-between;align-items:center}
+.guide li:last-child h3{padding:9px 0}
+.guide li:has(a){position:relative;border-color:#81b3a4}
+.guide a:after{content:"";position:absolute;inset:0}
+.guide li:has(a:hover){background:#ecf5ef}
+#result{margin-top:28px}
+.about{width:100%;padding:14px 0;font-size:.96rem}
+.about h2{font-size:1.1rem;margin-bottom:5px}
+@media(max-width:760px){.guide{grid-template-columns:1fr}.guide li{padding:12px 16px}.primary{justify-content:center;width:100%}}
+@media(max-width:360px){html{scroll-padding-top:106px}.hero svg{display:none}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">建置中 v0.2</span></div></header>
+<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">展示版 v0.2</span></div></header>
 <main class="wrap">
 <div class="hero">
 <div><div class="eyebrow">社區照顧　／　互動展示版</div>
 <h1>長照資源整合平台</h1>
-<p class="intro">找居家照顧、接送或送餐服務時，個管師常得逐一查找分散的資訊。平台將依照長者的需求與預算，整理可選的服務和費用，方便個管師與家屬一起討論。</p></div>
+<p class="intro">找居家照顧、接送或送餐服務時，個管師常得逐一查找分散的資訊。平台依照長者的需求與預算，整理可選的服務和費用，方便個管師與家屬一起討論。</p><a class="primary" href="#try">開始試用示範<span aria-hidden="true">↓</span></a></div>
 <svg viewBox="0 0 400 242" aria-hidden="true">
 <circle cx="288" cy="65" r="42" fill="#f7cb70"/>
 <path fill="#c2dfce" d="M4 181Q85 36 215 136T396 165Q366 235 204 231T4 181"/>
@@ -66,18 +84,21 @@ ol{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
 <path d="M67 135V196M321 151V205"/></g></svg>
 </div>
 <aside>輔助個管師找資源，不取代照管評估與給付核定。</aside>
+<section aria-labelledby="guide">
+<h2 id="guide">給評分老師的 3 步操作說明</h2>
+<ol class="guide">
+<li><b>01 <span aria-hidden="true">↗</span></b><h3><a href="#try">選一位示範個案</a></h3><p>試選「獨居且預算有限」，查看預設的照顧需求。</p></li>
+<li><b>02 <span aria-hidden="true">↗</span></b><h3><a href="#result">看系統產生的套餐</a></h3><p>比較主方案與備選，再把預算從低改為高，看看餐飲建議如何改變。</p></li>
+<li><b>03 <span class="tag">建置中</span></b><h3>調整方案並列印家屬說明頁</h3><p>預計可替換或移除服務、記錄理由，再開啟家屬說明頁列印。</p></li>
+</ol></section>
 <section aria-labelledby="try">
-<h2 id="try">選擇示範個案</h2>
+<h2 id="try" tabindex="-1">選擇示範個案</h2>
 <p>選取一個情境後，可調整任一欄位。推薦會即時更新，重新整理即清除。</p>
 <form autocomplete="off"></form>
-<div id="result" aria-live="polite">載入虛構資料中…</div>
+<div id="result" tabindex="-1" aria-live="polite">載入虛構資料中…</div>
 </section>
 <script type="module" src="./app.mjs"></script>
-<section aria-labelledby="next"><div class="row"><h2 id="next">功能預告</h2><span>以下功能建置中</span></div>
-<ol>
-<li><b>03</b><h3>審核調整</h3><p>由個管師調整服務，記下原因並重算費用。</p></li>
-<li><b>04</b><h3>家屬說明頁</h3><p>把討論後的方案整理成可列印的說明單。</p></li>
-</ol></section>
+
 </main>
-<footer class="wrap"><span>v0.2　更新於 <time datetime="2026-12-31">2026/12/31</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
+<footer class="wrap"><div class="about"><h2>關於本專案</h2><p>這是只使用虛構資料的靜態互動展示版。選擇與試算都在瀏覽器內完成，重新整理後即清除。</p><p>完整系統支援多角色權限、資料庫、個資加密、稽核與轉介。由於尚未完成獨立資安審查，完整系統維持私有，未在此公開。</p></div><span>v0.2　更新於 <time datetime="2026-12-31">2026/12/31</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
 </body></html>
