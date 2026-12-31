@@ -84,15 +84,130 @@ dialog::backdrop{background:#102f2bb3}
 dialog label{display:block;margin-top:16px}
 dialog select{margin-top:6px}
 @media(max-width:740px){.columns{display:block}}
+
+[hidden]{display:none!important}
+#family{max-width:820px;margin:22px auto}
+#family button{width:auto;padding-inline:20px}
+#openFamily,#print{background:#145b4e;color:white}
+#sheet{background:white;border:1px solid #ccdad5;border-radius:16px;padding:clamp(16px,4vw,42px);margin:16px auto;outline:none}
+#sheet h1{font-size:1.85rem}
+#sheet h2{font-size:1.18rem}
+#sheet time,#sheet .notice{font-size:.9rem}
+.services{margin:22px 0;border-top:2px solid #20574a}
+.services>div{display:grid;grid-template-columns:1fr 1.35fr 1.5fr;gap:8px;align-items:center;padding:14px 0;border-bottom:1px solid #bfd2cc}
+.services span:last-child{text-align:right}
+.bill{border:1px solid #96b8ad;border-radius:12px;padding:16px 20px;background:#edf6f0;margin-bottom:18px}
+.bill .row{margin:6px 0}
+.bill .row span{font-size:1rem;color:#174239}
+.bill p{margin-top:8px;font-size:.93rem}
+.notice{margin-top:20px;border-top:1px solid #a8c1b8;padding-top:12px}
+@media screen and (max-width:680px){
+.services>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.services span:first-child{font-size:.88rem;color:#52665f}
+.services span:last-child{text-align:left}
+.bill{padding:14px}
+}
+@page{size:A4 portrait;margin:15mm}
+@media print{
+body:has(#family:not([hidden])){background:white;color:#132f29;font:11pt/1.5 system-ui,"Microsoft JhengHei",sans-serif}
+body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!important}
+#family{width:100%;max-width:none;margin:0}
+#sheet{margin:0;padding:0;border:0}
+#sheet h1{font-size:21pt;margin:3mm 0}
+.services{margin:4mm 0}
+.services>div{padding:2.7mm 0;break-inside:avoid}
+.bill{padding:3mm 5mm;margin:0 0 4mm;break-inside:avoid}
+.bill .row{margin:1mm 0}
+.notice{margin-top:4mm;padding-top:3mm;break-inside:avoid}
+}
+
+#browse{margin-left:20px}
+.office,.story{background:#e4f0e9;padding:18px;border-radius:14px;margin:16px 0}
+.office{display:grid;grid-template-columns:minmax(215px,1fr) 2fr;align-items:center;gap:18px}
+.story{background:#fcf6e8}
+.story p{margin:6px 0}
+.story small,.meta{font-size:.9rem}
+.compare{padding:14px 18px;margin:12px 0;background:#e6f1e9;border-left:4px solid #207264;border-radius:0 10px 10px 0}.compare p{font-weight:600;color:#153f3a}.compare small{font-size:.92rem}
+#return{width:auto;margin:20px 0}
+#network{padding-bottom:40px}
+#network h1{font-size:2rem}
+#network>p{margin-bottom:8px}
+#filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 110px;align-items:end;gap:12px;background:#e4f0e9}
+#count{font-size:1rem;margin:22px 0 12px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:16px}
+#cards article{margin:0;display:flex;flex-direction:column;min-width:0;padding:18px}
+#cards h2{margin-top:12px;font-size:1.18rem}
+#cards h3{font-size:1rem;margin:12px 0 0}
+#cards p{margin:0 0 10px}
+.badges,.rotation{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.badge{font-size:.9rem}
+.warn{background:#ffe1aa;color:#743400}
+.muted{background:#eeeae6;color:#554337}
+.rank{background:#e7ecfa;color:#344674}
+.quote{border-top:1px solid #d0dfd8;padding-top:12px;margin-top:auto}
+.provider,.rotation{background:#f6f8f6;padding:10px 12px;border-radius:8px;margin:8px 0 14px}
+.provider p{margin:0 0 5px}
+.provider .caution{margin:7px 0 0;font-size:.94rem;color:#853900;font-weight:bold}
+.rotation{justify-content:space-between}
+@media(max-width:900px){#filters{grid-template-columns:1fr 1fr}#clear{grid-column:1/-1}}
+@media(max-width:660px){#browse{margin:10px 0 0}.office{display:block}.office select{margin-bottom:12px}#filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:8px;font-size:.9rem}#filters select{padding-inline:4px}#filters label:first-child{grid-column:1/-1}#filters button{grid-column:2;align-self:end}#network>p{font-size:.92rem}#return{margin:12px 0}#network h1{margin:4px 0 10px}}
+#import{border-top:1px solid #bacdc5;padding-top:26px}
+#import h2{margin:0}
+#import>p{margin-top:8px}
+#import-link{margin-left:18px}
+.batch-box{border:1px solid #b6cec4;border-radius:16px;background:white;overflow:hidden;margin:18px 0}
+.batch-head{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:20px;background:#e7f2ed}
+.batch-head b{letter-spacing:.04em}
+#feedback{margin-top:4px;color:#173f39}
+#feedback:focus-visible{outline-offset:2px}
+.batch-controls{display:flex;gap:10px;flex-shrink:0}
+.batch-controls button{background:#145b4e;color:white;font-weight:600;width:auto;padding:8px 20px}
+#undo-demo{background:white;color:#893624;border-color:#a4563e}
+#stats{display:flex;align-items:center;gap:10px;padding:14px 18px;flex-wrap:wrap}
+#preview table{border-collapse:collapse;width:100%;text-align:left;font-size:.94rem;line-height:1.6}
+#preview th,#preview td{padding:12px 14px;border-top:1px solid #d7e4dd;vertical-align:top}
+#preview thead{background:#f2f6f4}
+#preview tbody tr.issue{background:#fff8ed}
+#preview tbody tr.missing{background:#fff3f0}
+#preview small{display:block;color:#425b56;font-size:.88rem}
+.result-chip{font-weight:bold;background:#def0e5;color:#155742;border-radius:6px;padding:3px 9px;display:inline-block;white-space:nowrap}
+.result-chip.issue{background:#ffe2a3;color:#6b3900}
+.result-chip.missing{background:#ffdad3;color:#812d1d}
+#rows .result-chip{margin-bottom:4px}
+.simulation{font-weight:400}
+.simulation h3{margin:0 0 6px}
+.simulation p+p{margin-top:8px}
+#batch-link{display:inline-flex;align-items:center;min-height:44px}
+#batch-link[hidden]{display:none}
+@media(max-width:900px){
+.batch-head{align-items:stretch;flex-direction:column}
+#preview table,#preview tbody{display:block}
+#preview thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#preview tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 14px 14px}
+#preview tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px;border:1px solid #d0dfd8;border-radius:12px}
+#preview tbody th,#preview tbody td{padding:0;border:0}
+#preview tbody th,#preview td:last-child{grid-column:1/-1}
+#preview tbody th{color:#155742}
+#preview td:last-child{padding-top:9px;border-top:1px solid #d0dfd8}
+#preview td[data-label]::before{content:attr(data-label);display:block;color:#51625d;font-size:.82rem}
+}
+@media(max-width:660px){
+#import-link{margin:10px 0 0 12px}
+#preview tbody{grid-template-columns:1fr}
+.batch-head{padding:16px}
+.batch-controls{flex-direction:column}
+#stats{gap:5px;padding:12px}
+#stats .result-chip{font-size:.86rem;padding:4px 7px}
+}
 </style>
 </head>
 <body>
-<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">展示版 v0.3</span></div></header>
-<main class="wrap">
+<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">展示版 v0.6</span></div></header>
+<main class="wrap" id="home">
 <div class="hero">
 <div><div class="eyebrow">社區照顧　／　互動展示版</div>
 <h1>長照資源整合平台</h1>
-<p class="intro">找居家照顧、接送或送餐服務時，個管師常得逐一查找分散的資訊。平台依照長者的需求與預算，整理可選的服務和費用，方便個管師與家屬一起討論。</p><a class="primary" href="#try">開始試用示範<span aria-hidden="true">↓</span></a></div>
+<p class="intro">從 32 筆虛構資源中，依長者需求、預算與可用名額組成照顧套餐。切換示範單位，看看同一位長者住在不同地區，能得到哪些不同安排。</p><a class="primary" href="#try">開始試用示範<span aria-hidden="true">↓</span></a> <a id="browse" href="#network">瀏覽資源網絡 →</a> <a id="import-link" href="#import">匯入示範 ↓</a></div>
 <svg viewBox="0 0 400 242" aria-hidden="true">
 <circle cx="288" cy="65" r="42" fill="#f7cb70"/>
 <path fill="#c2dfce" d="M4 181Q85 36 215 136T396 165Q366 235 204 231T4 181"/>
@@ -110,23 +225,72 @@ dialog select{margin-top:6px}
 <section aria-labelledby="guide">
 <h2 id="guide">給評分老師的 3 步操作說明</h2>
 <ol class="guide">
-<li><b>01 <span aria-hidden="true">↗</span></b><h3><a href="#try">選一位示範個案</a></h3><p>試選「獨居且預算有限」，查看預設的照顧需求。</p></li>
-<li><b>02 <span aria-hidden="true">↗</span></b><h3><a href="#result">看系統產生的套餐</a></h3><p>比較主方案與備選，再把預算從低改為高，看看餐飲建議如何改變。</p></li>
-<li><b>03 <span aria-hidden="true">↗</span></b><h3><a href="#result">審核與調整方案</a></h3><p>選擇理由後換成備選或移除服務，查看小計與修改紀錄。家屬說明頁與列印建置中。</p></li>
+<li><b>01 <span aria-hidden="true">↗</span></b><h3><a href="#try">選一位示範個案</a></h3><p>選擇獨居的穗阿姨，看看她如何解決吃飯與外出的困擾。</p></li>
+<li><b>02 <span aria-hidden="true">↗</span></b><h3><a href="#result">看系統產生的套餐</a></h3><p>比較都會與偏鄉單位的餐飲安排、交通順位和合作狀態。</p></li>
+<li><b>03 <span aria-hidden="true">↗</span></b><h3><a href="#result">審核與調整方案</a></h3><p>選擇理由後換成備選或移除服務，查看小計與修改紀錄。開啟家屬說明頁後可列印 A4。</p></li>
 </ol></section>
+<section id="import" aria-labelledby="import-title">
+<div class="row"><h2 id="import-title" tabindex="-1">評估摘要匯入示範</h2><span class="tag">此為模擬</span></div>
+<p>一次建立多位示範個案。只能載入內建的虛構範例，不接受上傳。重新整理即清除本次批次。</p>
+<div class="batch-box">
+  <div class="batch-head">
+    <div><b id="phase">步驟 1 / 3　載入範例</b>
+    <p id="feedback" role="status" tabindex="-1">範例含 9 列評估摘要，確認前不會新增個案。</p></div>
+    <div class="batch-controls">
+      <button id="load-demo" type="button">載入範例檔</button>
+      <button id="confirm-demo" type="button" hidden>確認匯入</button>
+      <button id="view-demo" type="button" hidden>查看新增個案</button>
+      <button id="undo-demo" type="button" hidden>撤銷此批次</button>
+    </div>
+  </div>
+  <div id="preview" hidden>
+    <div id="stats"></div>
+    <table aria-label="範例檔逐列驗證結果">
+      <thead><tr><th scope="col">列次</th><th scope="col">年齡區間、縣市</th><th scope="col">等級與需求</th><th scope="col">居住與照顧</th><th scope="col">預算</th><th scope="col">驗證結果與說明</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+<aside class="simulation"><h3>完整系統規劃｜此為模擬</h3>
+<p>未來只匯入評估摘要，不含姓名、電話或地址。每筆都須核對有效同意證明，缺少同意就整列拒絕。預計檢查檔案格式、大小與列數，防範公式注入，不執行巨集，並支援整批撤銷及批次稽核。</p>
+<p>展示版只讀取範例標記，不驗證真實同意、不處理檔案、不寫入資料庫，也不產生正式稽核紀錄。</p></aside>
+</section>
 <section aria-labelledby="try">
 <h2 id="try" tabindex="-1">選擇示範個案</h2>
-<p>切換個案、調整評估或重新整理，都會重建方案並清除本次修改紀錄。</p>
+<p>切換單位或個案、調整評估或重新整理，都會重建方案並清除本次修改紀錄。</p>
+<div class="office"><label>示範單位（模擬）<select id="office" autocomplete="off"></select></label>
+<div aria-live="polite"><strong id="availability"></strong><p id="difference"></p></div></div>
+<a id="batch-link" href="#import" hidden>返回匯入結果與撤銷此批次 ↑</a>
 <form autocomplete="off"></form>
 <div id="result" tabindex="-1">載入虛構資料中…</div>
 </section>
 <script type="module" src="./app.mjs"></script>
 
 </main>
+<div id="network" class="wrap" role="main" hidden>
+<button id="return">← 返回示範</button>
+<div class="eyebrow">示範市 ＋ 示範縣　／　8 類資源</div>
+<h1 id="network-title" tabindex="-1">資源網絡</h1>
+<p>全部為虛構示意資料，價格不代表真實行情。未合作資源的名額一律顯示「待確認」，須由個管師人工確認。</p>
+<p>給付內按地區與類別輪派，略過額滿或暫停的單位。實際額度以照管核定為準。</p>
+<form id="filters" autocomplete="off" aria-label="篩選資源">
+<label>服務類別<select name="category"><option value="">全部類別</option></select></label>
+<label>合作狀態<select name="partnership"><option value="">不限合作</option><option>已簽約</option><option>尚未建立合作</option></select></label>
+<label>名額狀態<select name="capacity"><option value="">不限名額</option><option>可接案</option><option>待確認</option><option>名額已滿</option><option>暫停接案</option></select></label>
+<label>服務範圍<select name="area"><option value="">全部地區</option><option>示範市</option><option>示範縣</option></select></label>
+<button id="clear" type="button">清除篩選</button>
+</form>
+<h2 id="count" role="status"></h2>
+<div id="cards"></div>
+</div>
+<div id="family" class="wrap" hidden role="main" aria-label="家屬說明頁">
+<nav class="row" aria-label="說明頁操作"><button id="back">← 返回審核</button><button id="print">列印 A4</button></nav>
+<div id="sheet" tabindex="-1"></div>
+</div>
 <dialog aria-labelledby="action-title">
 <h2 id="action-title"></h2><p></p>
-<label>理由碼（必選）<select autofocus><option value="">請選擇理由</option></select></label>
+<label>調整理由（必選）<select autofocus><option value="">請選擇理由</option></select></label>
 <div class="actions"><button id="cancel">取消</button><button id="apply" disabled>確認</button></div>
 </dialog>
-<footer class="wrap"><div class="about"><h2>關於本專案</h2><p>這是只使用虛構資料的靜態互動展示版。選擇與試算都在瀏覽器內完成，重新整理後即清除。</p><p>完整系統支援多角色權限、資料庫、個資加密、稽核與轉介。由於尚未完成獨立資安審查，完整系統維持私有，未在此公開。</p></div><span>v0.3　更新於 <time datetime="2026-12-31">2026/12/31</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
+<footer class="wrap"><div class="about"><h2>關於本專案</h2><p>這是只使用虛構資料的靜態互動展示版。選擇與試算都在瀏覽器內完成，重新整理後即清除。</p><p>完整系統支援多角色權限、資料庫、個資加密、稽核與轉介。由於尚未完成獨立資安審查，完整系統維持私有，未在此公開。</p></div><span>v0.6　更新於 <time datetime="2027-01-01">2027/01/01</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼 ↗</a></footer>
 </body></html>
