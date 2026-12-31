@@ -17,9 +17,14 @@ export function networkRules(data,officeId){
   })
 }
 
+// Keep the simulated scheduling constraint separate from a confirmed opening.
+export function displayedCapacity(resource){
+  return resource.partnership==='已簽約' ? resource.capacity : '待確認'
+}
+
 export function filterNetwork(resources,filters){
   return resources.filter(r=>Object.entries(filters).every(([key,value])=>
-    !value || (key==='area'?r.areas.includes(value):r[key]===value)))
+    !value || (key==='area'?r.areas.includes(value):key==='capacity'?displayedCapacity(r)===value:r[key]===value)))
 }
 
 export function recommend(profile, rules) {

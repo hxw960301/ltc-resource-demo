@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {comparison,networkRules,filterNetwork,recommend,cost} from '../engine.mjs'
+import {displayedCapacity,comparison,networkRules,filterNetwork,recommend,cost} from '../engine.mjs'
 const data=JSON.parse(readFileSync(new URL('../rules.json',import.meta.url)))
 const {cases}=data
 const rules=networkRules(data,'A')
@@ -187,4 +187,16 @@ test('未合作提醒隨調整更新，四種單位不混算',()=>{
   assert.equal(familyPlan(s).services[0].unconfirmed,true)
   const b=review(recommend({...cases[0],needs:rules.map(r=>r.need)},networkRules(data,'B')))
   assert.deepEqual([...totals(b).sums],[['一次性',[900,1800]],['每次',[350,580]],['每日',[40,48]],['每月',[600,1050]]])
+})
+
+test('未合作資源名額一律待確認，不得計入可接案或其他已知狀態',()=>{
+  const pending=data.resources.filter(r=>r.partnership==='尚未建立合作')
+  assert.equal(pending.length,11)
+  assert.ok(pending.every(r=>displayedCapacity(r)==='待確認'))
+  assert.deepEqual(filterNetwork(data.resources,{capacity:'待確認'}),pending)
+  for(const capacity of ['可接案','名額已滿','暫停接案']){
+    const expected=data.resources.filter(r=>r.partnership==='已簽約'&&r.capacity===capacity)
+    assert.deepEqual(filterNetwork(data.resources,{capacity}),expected)
+  }
+  assert.equal(filterNetwork(data.resources,{capacity:'可接案'}).length,15)
 })

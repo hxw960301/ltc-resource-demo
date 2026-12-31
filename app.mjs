@@ -1,4 +1,4 @@
-import {comparison,networkRules,filterNetwork,recommend,cost,reasons,review,change,totals,familyPlan} from './engine.mjs'
+import {displayedCapacity,comparison,networkRules,filterNetwork,recommend,cost,reasons,review,change,totals,familyPlan} from './engine.mjs'
 const form=document.querySelector('form'), output=document.querySelector('#result')
 function element(parent,tag,text='') {
   const node=document.createElement(tag)
@@ -26,11 +26,12 @@ async function start(){
     const bar=element(parent,'div')
     bar.className='badges'
     badge(bar,r.partnership,r.partnership==='已簽約'?'':'warn')
-    badge(bar,r.capacity,r.capacity==='可接案'?'':'muted')
+    const capacity=displayedCapacity(r)
+    badge(bar,capacity,capacity==='待確認'?'warn':capacity==='可接案'?'':'muted')
   }
   function renderNetwork(){
     const rows=filterNetwork(resources,Object.fromEntries(new FormData(filters)))
-    count.textContent='顯示 '+rows.length+' / '+resources.length+' 筆 · 可接案 '+rows.filter(r=>r.capacity==='可接案').length+' 筆'
+    count.textContent='顯示 '+rows.length+' / '+resources.length+' 筆 · 可接案 '+rows.filter(r=>displayedCapacity(r)==='可接案').length+' 筆'
     grid.replaceChildren()
     if(!rows.length) element(grid,'p','沒有符合的資源，請清除或調整篩選。')
     for(const r of rows){
@@ -91,7 +92,7 @@ async function start(){
   function officeText(){
     const current=resources.filter(r=>r.areas.includes(office.area))
     document.querySelector('#difference').textContent=office.name+'（模擬）｜'+office.note
-    document.querySelector('#availability').textContent=office.area+' · '+current.length+' 筆資源，其中 '+current.filter(r=>r.capacity==='可接案').length+' 筆可接案'
+    document.querySelector('#availability').textContent=office.area+' · '+current.length+' 筆資源，其中 '+current.filter(r=>displayedCapacity(r)==='可接案').length+' 筆可接案'
   }
   const picker=element(form,'div')
   picker.className='picker'
