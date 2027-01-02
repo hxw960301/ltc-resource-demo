@@ -1,8 +1,14 @@
-# 長照資源整合平台｜互動展示版 v0.5.2
+# 長照資源整合平台｜互動展示版 v0.5.4
 
 [開啟展示網站](https://hxw960301.github.io/ltc-resource-demo/) · [資源網絡](https://hxw960301.github.io/ltc-resource-demo/#network)
 
 本展示使用虛構個案、資源、合作關係與示意價格，協助理解個管師如何比較照顧方案。實際額度以照管核定為準。
+
+## 網站導覽
+
+按頁首「開始導覽」即可查看七個步驟。導覽不會自動開啟，也不記錄是否看過。左右方向鍵切換步驟，Tab 與 Shift+Tab 移動焦點，Enter 觸發按鈕，Esc 或「跳過導覽」可隨時離開。結束後回到原本的畫面與捲動位置。
+
+導覽只標示操作位置，不會代選個案、修改評估或更換服務。第七步暫時顯示資源網絡，原本的篩選條件會保留。導覽文字與步驟目標集中在 rules.json 的 tour 欄位。
 
 ## 建議操作
 
@@ -36,11 +42,33 @@
 | v0.5 | 32 筆虛構資源、三段個案故事、兩種示範單位、合作與名額篩選。未合作名額統一顯示待確認。 |
 | v0.5.1 | 家屬頁及列印加入辦理單位、示範個案代碼、備選服務與空白聯絡窗口。 |
 | v0.5.2 | 資源核心名稱去重、依需求顯示單位說明、到府分列與待確認提示。 |
+| v0.5.3 | 米色與咖啡色版面、用語調整及對比檢查。 |
+| v0.5.4 | 加入手動啟動的七步導覽與鍵盤操作。 |
 
 ## 開發與驗證
 
 以靜態 HTTP 伺服器提供儲存庫根目錄，從瀏覽器開啟首頁。執行 Node 測試：
 
     node --test tests/rules.test.mjs
+
+### 從乾淨的 clone 重跑導覽測試
+
+請先切換至含導覽功能的分支，在儲存庫根目錄執行。需要 Node.js、npm 和瀏覽器，驗收環境為 Node.js 24、npm 11、Playwright 1.62.1。安裝時須連網，測試只讀取本機靜態檔。網站執行時不需要 npm 或 Playwright。
+
+    npm install --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+
+若已安裝 Chrome，可在 PowerShell 執行下列兩行。macOS 或 Linux 可用 TOUR_BROWSER=chrome node tests/tour.browser.cjs。
+
+    $env:TOUR_BROWSER = 'chrome'
+    node tests/tour.browser.cjs
+
+若使用 Playwright 的 Chromium，請在沒有設定 TOUR_BROWSER 的新終端機執行下列指令。瀏覽器會另行下載，Linux 需具備相應的系統函式庫。
+
+    npx playwright install chromium
+    node tests/tour.browser.cjs
+
+預期 375×812、768×1024、1280×900、375×667 均顯示 PASS。若需截圖，執行前將 TOUR_SCREENSHOTS 設為 outputs。node_modules 與 outputs 已由 Git 排除。這項瀏覽器測試須另外執行，未加入 Pages 工作流程。
+
+上述安裝固定測試工具版本，只有本機使用，沒有專案層級的鎖定檔。若日後採用 npm 管理測試相依套件，應將 Playwright 列為 devDependency，提交 package.json 與 package-lock.json，用 npm ci 重現安裝，再執行包含開發相依套件的 npm audit。勿提交 node_modules 或瀏覽器檔案。
 
 開發分支通過驗收後才合併 main。Pages 工作流程會先跑測試，再發布首頁、兩個 JavaScript 模組與虛構 JSON 資料。

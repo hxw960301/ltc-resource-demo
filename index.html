@@ -203,10 +203,53 @@ body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!im
 .notice{margin-top:2mm;padding-top:2mm;break-inside:avoid}
 }
 
+#start-tour{width:auto;min-height:44px;font-size:.9rem;padding:4px 14px;color:var(--card);border:1px solid var(--line);background:transparent}
+#start-tour:hover{color:var(--dark);background:var(--card)}
+#start-tour:focus-visible{outline:2px solid var(--card);outline-offset:2px}
+header .wrap{min-height:58px}
+body.touring::after{content:"";display:block;height:75vh}
+html:has(body.touring){overflow:hidden;scroll-behavior:auto;overflow-anchor:none}
+#spotlight{pointer-events:none;position:fixed;z-index:5;box-shadow:0 0 0 100vmax rgb(40 26 16 / 72%);outline:2px solid var(--card);border-radius:4px}
+#tour::backdrop{background:transparent}
+#tour{position:fixed;inset:auto 0 24px;margin:0 auto;width:min(510px,94vw);max-width:100%;max-height:65dvh;padding:16px 22px 20px;border:0;border-top:4px solid var(--coffee);background:var(--card);color:var(--ink)}
+#tour h2{font-size:1.45rem;margin:4px 0 6px}
+#tour p{line-height:1.6}
+#tour .row{border-bottom:1px solid var(--line);padding-bottom:6px}
+#tour-progress{font-weight:650;color:var(--coffee)}
+#tour-skip{background:none;border:0;padding:0 4px;min-height:44px;width:auto;text-decoration:underline;text-underline-offset:4px;font-size:.94rem}
+#tour .actions{margin-top:16px;justify-content:flex-end}
+#tour .actions button{max-width:none}
+#tour-next{background:var(--coffee);color:var(--card)}
+#tour-next:hover{background:var(--dark)}
+#tour-prev:disabled{background:var(--wash);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+@media(max-width:600px){
+  header .wrap{gap:4px}
+  header .tag{font-size:.78rem;letter-spacing:0}
+  #start-tour{font-size:.83rem;padding-inline:7px}
+  #tour{bottom:0;width:100%;border-radius:0;padding:7px 18px max(14px,env(safe-area-inset-bottom))}
+  #tour h2{font-size:1.25rem;margin-top:10px}
+  #tour .row{padding-bottom:0}
+  #tour .actions{margin-top:12px}
+}
+@media(max-width:345px){
+  header .wrap{display:grid;grid-template-columns:1fr auto;padding-block:5px;gap:0}
+  #start-tour{grid-area:1/2/3/3}
+}
+@media(max-width:600px) and (max-height:760px){
+  .touring .summary{padding:10px 14px}
+  .touring .summary .row{margin-top:4px;padding-top:4px}
+  .touring .fields,.touring #filters{gap:6px}
+  .touring #filters{padding:6px 0}
+  #tour p{font-size:.94rem}
+}
+@media(prefers-reduced-motion:reduce){
+  html,#tour,#spotlight{scroll-behavior:auto;animation:none;transition:none}
+}
+@media print{#spotlight,#tour,#start-tour,body.touring::after{display:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><span>虛構示意資料，僅供展示</span><span class="tag">展示版 v0.5.3</span></div></header>
+<header><div class="wrap"><span>虛構示意資料，僅供展示</span><button id="start-tour" aria-haspopup="dialog" aria-controls="tour" hidden></button><span class="tag">展示版 v0.5.4</span></div></header>
 <main class="wrap" id="home">
 <div class="hero">
 <div><div class="eyebrow">個管師工作示範</div>
@@ -256,5 +299,14 @@ body:has(#family:not([hidden]))>header,#family nav,button,dialog{display:none!im
 <label>調整理由（必選）<select autofocus><option value="">請選擇理由</option></select></label>
 <div class="actions"><button id="cancel">取消</button><button id="apply" disabled>確認</button></div>
 </dialog>
-<footer class="wrap"><div class="about"><h2>關於本專案</h2><p>展示版使用虛構資料。試算結果只留在目前頁面，重新整理後即清除。</p><p>完整系統另有角色權限、資料庫、個資加密、稽核與轉介功能。獨立資安審查尚未完成，因此未公開完整系統。</p></div><span>v0.5.3　更新於 <time datetime="2027-01-02">2027/01/02</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼</a></footer>
+<div id="spotlight" aria-hidden="true" hidden></div>
+<dialog id="tour" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-progress tour-text">
+  <div class="row"><span id="tour-progress" role="status" aria-atomic="true"></span><button type="button" id="tour-skip"></button></div>
+  <div aria-live="polite" aria-atomic="true">
+    <h2 id="tour-title"></h2>
+    <p id="tour-text"></p>
+  </div>
+  <div class="actions"><button type="button" id="tour-prev"></button><button type="button" id="tour-next" autofocus></button></div>
+</dialog>
+<footer class="wrap"><div class="about"><h2>關於本專案</h2><p>展示版使用虛構資料。試算結果只留在目前頁面，重新整理後即清除。</p><p>完整系統另有角色權限、資料庫、個資加密、稽核與轉介功能。獨立資安審查尚未完成，因此未公開完整系統。</p></div><span>v0.5.4　更新於 <time datetime="2027-01-02">2027/01/02</time></span><a href="https://github.com/hxw960301/ltc-resource-demo">GitHub 原始碼</a></footer>
 </body></html>
