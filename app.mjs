@@ -25,15 +25,15 @@ async function start(){
   function status(parent,r){
     const bar=element(parent,'div')
     bar.className='badges'
-    badge(bar,r.partnership,r.partnership==='已簽約'?'':'warn')
+    badge(bar,r.partnership,r.partnership==='已簽約'?'signed':'unsigned')
     const capacity=displayedCapacity(r)
-    badge(bar,capacity,capacity==='待確認'?'warn':capacity==='可接案'?'':'muted')
+    badge(bar,capacity,{'待確認':'pending-status','可接案':'available','名額已滿':'full','暫停接案':'paused'}[capacity])
   }
   function renderNetwork(){
     const rows=filterNetwork(resources,Object.fromEntries(new FormData(filters)))
     count.textContent='顯示 '+rows.length+' / '+resources.length+' 筆 · 可接案 '+rows.filter(r=>displayedCapacity(r)==='可接案').length+' 筆'
     grid.replaceChildren()
-    if(!rows.length) element(grid,'p','沒有符合的資源，請清除或調整篩選。')
+    if(!rows.length) element(grid,'p','沒有符合條件的資源。請調整條件，或按「清除篩選」。')
     for(const r of rows){
       const card=element(grid,'article')
       const line=element(card,'div')
@@ -159,14 +159,14 @@ async function start(){
     sheet.replaceChildren()
     const head=element(sheet,'div')
     head.className='row'
-    element(head,'b','長照資源整合平台　／　v0.5.2')
+    element(head,'b','長照資源整合平台　／　v0.5.3')
     element(head,'time',new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit'}))
     element(sheet,'h1','家屬說明頁')
     const details=element(sheet,'div')
     details.className='family-details'
     element(details,'strong','辦理單位　'+office.name)
     element(details,'span','示範個案代碼　'+chosen.code)
-    element(sheet,'p','以下是為您的家人整理的 '+services.length+' 項服務建議。請與個管師確認服務時間、實際費用及可用名額。')
+    element(sheet,'p','為您的家人整理了 '+services.length+' 項服務建議。請先向個管師確認時間、費用和名額。')
     const list=element(sheet,'div')
     list.className='services'
     for(const service of services){
@@ -179,23 +179,23 @@ async function start(){
     bill.className='bill'
     element(bill,'h2','預估自費小計')
     showCosts(bill,sums,pending)
-    element(bill,'p','每項以一個計價單位估算。不同單位分開列示，實際支出依使用次數或天數而定。')
+    element(bill,'p','每項先按一個單位估算。不同計價單位分開列出，請依實際使用量估算支出。')
     if(services.some(s=>s.covered))
       element(sheet,'p','給付內服務未列入自費小計。實際額度以照管核定為準，服務單位依輪派與名額安排。')
-    element(bill,'p','價格為虛構示意區間，不代表真實行情。')
+    element(bill,'p','以上金額僅供示範，並非正式報價。')
     if(services.some(s=>s.unconfirmed)) element(sheet,'p','部分服務尚未建立合作，請由個管師人工確認後再安排。')
     if(alternatives.length){
       const box=element(sheet,'section')
       box.className='alternatives'
       element(box,'h2','備選服務')
-      element(box,'p','以下項目未安排，費用不計入小計。如需更換，請先與個管師確認。')
+      element(box,'p','下列服務尚未安排，費用未計入。想更換服務，請先洽個管師。')
       const list=element(box,'ul')
       for(const option of alternatives){
         element(list,'li',option.need+'｜'+option.name+(option.unconfirmed?'（尚未建立合作，須確認）':''))
       }
     }
     element(sheet,'p','聯絡窗口　____________________').className='contact-line'
-    element(sheet,'p','虛構示意資料，僅供展示。此頁僅供參考，不能作為給付核定或服務預約證明。').className='notice'
+    element(sheet,'p','本頁使用虛構資料，僅供參考，不能作為給付核定或預約證明。').className='notice'
     workspace.hidden=footer.hidden=true
     family.hidden=false
     sheet.focus({preventScroll:true})
@@ -228,11 +228,11 @@ async function start(){
     if(contrast){
       const difference=element(output,'div')
       difference.className='compare'
-      element(difference,'b','同一份評估，兩種安排 · 模擬')
+      element(difference,'b','換個單位，服務有什麼不同？')
       element(difference,'p',contrast)
       element(difference,'small',office.name+'｜'+description)
     }
-    element(output,'p','所有價格皆為示意區間，不代表真實行情。')
+    element(output,'p','以下是示範價格，實際費用請向服務單位確認。')
     if(!state.items.length) return element(output,'p','請勾選至少一項主要需求。')
     const columns=element(output,'div')
     columns.className='columns'
@@ -259,7 +259,7 @@ async function start(){
       if(provider) providerLine(card,provider)
       element(card,'p',(item.selected?'原方案':'備選')+'｜'+alt+' · '+cost(billingLabel(item.unit,backup),price))
       if(backup) providerLine(card,backup)
-      element(card,'p','原推薦原因｜'+item.reasons.join('、'))
+      element(card,'p','原先推薦的理由：'+item.reasons.join('、'))
       if(!item.unit){
         element(card,'h3','輪派名單 · '+office.area)
         for(const r of item.rotation){
@@ -271,7 +271,7 @@ async function start(){
         element(card,'p','不指定單位，不計入自費。實際額度以照管核定為準。')
       }
       const category=provider?.category||item.rotation[0].category
-      linkToNetwork(element(card,'a','查看'+category+'資源 →'),category)
+      linkToNetwork(element(card,'a','查看'+category+'資源'),category)
       const actions=element(card,'div')
       actions.className='actions'
       element(actions,'button',item.selected?'換回原方案':'換成備選').onclick=()=>request(index,'swap')
@@ -285,7 +285,7 @@ async function start(){
     element(summary,'h3','預估自費小計')
     const {sums,pending}=totals(state)
     showCosts(summary,sums,pending)
-    element(summary,'small','每項以一單位示意。「—」表示沒有可計入金額。給付內服務不計入。')
+    element(summary,'small','每項以一個單位估算。「—」表示沒有可計入的金額。給付內服務不計入。')
     if(active){
       const open=element(side,'button','開啟家屬說明頁')
       open.id='openFamily'
@@ -294,7 +294,7 @@ async function start(){
     const log=element(side,'div')
     log.className='history'
     element(log,'h3','修改紀錄 · '+state.history.length+' 筆')
-    element(log,'p','示範紀錄，僅存於本次瀏覽，不是正式稽核證據')
+    element(log,'p','紀錄只保留到本次瀏覽結束，不作為正式稽核證明。')
     state.history.forEach(({before,after,code},i)=>{
       const line=element(log,'div')
       element(line,'strong',(i+1)+'. '+before+' → '+after)
