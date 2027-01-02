@@ -267,3 +267,36 @@ test('自費依順位與低預算條件，合作狀態不強制置頂',()=>{
   assert.equal(meal('中').partnership,'已簽約')
   assert.equal(meal('低').partnership,'尚未建立合作')
 })
+
+// Read the same color tokens used by the inline styles, including interactive states.
+const pageMarkup=readFileSync(new URL('../index.html',import.meta.url),'utf8')
+const palette=Object.fromEntries([...pageMarkup.matchAll(/--([a-z-]+)\s*:\s*(#[a-f0-9]{6})\s*;/gi)].map(([,key,value])=>[key,value]))
+function luminance(token){
+  assert.ok(palette[token],'缺少色票 '+token)
+  const [r,g,b]=palette[token].slice(1).match(/../g).map(hex=>{
+    const c=parseInt(hex,16)/255
+    return c<=0.04045 ? c/12.92 : ((c+0.055)/1.055)**2.4
+  })
+  return 0.2126*r+0.7152*g+0.0722*b
+}
+function assertContrast(fg,bg){
+  const [dark,light]=[luminance(fg),luminance(bg)].sort((a,b)=>a-b)
+  const ratio=(light+0.05)/(dark+0.05)
+  assert.ok(ratio>=4.5,fg+' / '+bg+' 對比不足 '+ratio.toFixed(2))
+}
+test('正文、次要文字、標題及費用小計對比至少 4.5:1',()=>{
+  for(const bg of ['paper','card','wash']){
+    for(const fg of ['ink','muted','coffee','danger']) assertContrast(fg,bg)
+  }
+  assert.doesNotMatch(pageMarkup,/(?:^|[;{])\s*color\s*:\s*var\(--accent\)/m)
+})
+test('頁首與按鈕的預設、選取、滑入及停用配色對比至少 4.5:1',()=>{
+  for(const [fg,bg] of [['card','coffee'],['card','dark'],['coffee','card'],['coffee','wash'],['muted','wash']]){
+    assertContrast(fg,bg)
+  }
+})
+test('六種合作與名額狀態的文字對比至少 4.5:1',()=>{
+  for(const kind of ['signed','unsigned','available','full','paused','pending']){
+    assertContrast(kind,kind+'-bg')
+  }
+})
