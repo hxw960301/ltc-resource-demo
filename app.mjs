@@ -159,7 +159,7 @@ async function start(){
     sheet.replaceChildren()
     const head=element(sheet,'div')
     head.className='row'
-    element(head,'b','長照資源整合平台　／　v0.5.3')
+    element(head,'b','長照資源整合平台　／　v0.5.4')
     element(head,'time',new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit'}))
     element(sheet,'h1','家屬說明頁')
     const details=element(sheet,'div')
@@ -336,5 +336,95 @@ async function start(){
   }
   choose(cases[0])
   route()
+  setupTour(data.tour,renderNetwork)
 }
 start().catch(()=>output.textContent='示範資料載入失敗，請重新整理頁面。')
+
+function setupTour(copy,renderNetwork){
+  const get=id=>document.getElementById(id)
+  const trigger=get('start-tour'),panel=get('tour'),spot=get('spotlight')
+  const next=get('tour-next'),prev=get('tour-prev'),skip=get('tour-skip')
+  const home=get('home'),network=get('network'),family=get('family')
+  const header=document.querySelector('header'),footer=document.querySelector('footer')
+  const pages=[home,network,family,footer]
+  let origin,index,target
+  trigger.textContent=copy.start
+  trigger.setAttribute('aria-description',copy.name)
+  prev.textContent=copy.previous
+  skip.textContent=copy.skip
+  trigger.hidden=false
+
+  // Use the space above the panel, even for targets near the end of the document.
+  function position(){
+    if(!panel.open) return
+    const top=header.getBoundingClientRect().bottom+16
+    const bottom=panel.getBoundingClientRect().top-16
+    const room=bottom-top
+    const detail=target.querySelector('h3,select,h1,button')
+    const focus=target.getBoundingClientRect().height>room && detail ? detail : target
+    const box=focus.getBoundingClientRect()
+    const anchor=top+Math.max(0,(room-box.height)/2)
+    window.scrollTo(0,Math.max(0,window.scrollY+box.top-anchor))
+    const rect=focus.getBoundingClientRect()
+    const pad=6
+    Object.assign(spot.style,{
+      left:(rect.left-pad)+'px',top:(rect.top-pad)+'px',
+      width:(rect.width+2*pad)+'px',height:(Math.min(rect.height,Math.max(1,room))+2*pad)+'px'
+    })
+  }
+  function show(n){
+    index=n
+    const step=copy.steps[n]
+    const directory=step.page==='network'
+    home.hidden=directory
+    network.hidden=!directory
+    family.hidden=footer.hidden=true
+    if(directory && !get('cards').childElementCount) renderNetwork()
+    const match=document.querySelector(step.target)
+    target=match||get('result').firstElementChild
+    get('tour-progress').textContent=copy.progress.replace('{n}',n+1).replace('{total}',copy.steps.length)
+    get('tour-title').textContent=step.title
+    get('tour-text').textContent=match?step.text:step.empty
+    prev.disabled=n===0
+    next.textContent=n===copy.steps.length-1?copy.finish:copy.next
+    if(!panel.open) panel.showModal()
+    if(n===0 || !panel.contains(document.activeElement)) next.focus({preventScroll:true})
+    position()
+  }
+  function end(){
+    if(!origin) return
+    spot.hidden=true
+    pages.forEach((page,i)=>page.hidden=origin.hidden[i])
+    document.body.classList.remove('touring')
+    panel.close()
+    trigger.focus({preventScroll:true})
+    window.scrollTo(origin.x,origin.y)
+    origin=null
+  }
+  trigger.onclick=()=>{
+    if(origin) return
+    origin={hidden:pages.map(page=>page.hidden),x:window.scrollX,y:window.scrollY}
+    document.body.classList.add('touring')
+    spot.hidden=false
+    show(0)
+  }
+  next.onclick=()=>index===copy.steps.length-1?end():show(index+1)
+  prev.onclick=()=>{if(index>0) show(index-1)}
+  skip.onclick=end
+  panel.oncancel=e=>{e.preventDefault();end()}
+  panel.onkeydown=e=>{
+    if(!['Escape','ArrowLeft','ArrowRight','Tab'].includes(e.key)) return
+    e.preventDefault()
+    e.stopPropagation()
+    if(e.key==='Escape') end()
+    else if(e.key==='ArrowRight') next.click()
+    else if(e.key==='ArrowLeft') prev.click()
+    else{
+      const buttons=[skip,prev,next].filter(b=>!b.disabled)
+      const i=buttons.indexOf(document.activeElement)
+      buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus({preventScroll:true})
+    }
+  }
+  window.addEventListener('resize',position)
+  window.addEventListener('hashchange',end,{capture:true})
+}
