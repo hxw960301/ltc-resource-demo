@@ -300,3 +300,19 @@ test('六種合作與名額狀態的文字對比至少 4.5:1',()=>{
     assertContrast(kind,kind+'-bg')
   }
 })
+
+test('導覽七步的目標順序、標題與單句說明',()=>{
+  const {steps}=data.tour
+  assert.deepEqual(steps.map(step=>step.target),[
+    '.hero > div','.picker','.fields','.summary','#review .actions','#openFamily','#filters'
+  ])
+  for(const step of steps){
+    assert.ok(step.title.trim())
+    assert.match(step.text,/^[^。！？]+。$/)
+  }
+  for(const i of [3,4,5]) assert.ok(steps[i].empty.trim())
+  assert.equal(steps[6].page,'network')
+  for(const label of ['start','previous','next','skip','finish','progress']){
+    assert.ok(data.tour[label].trim())
+  }
+})
